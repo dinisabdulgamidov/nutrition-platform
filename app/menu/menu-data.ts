@@ -265,7 +265,7 @@ export const menuItems: MenuDish[] = [
     price: 650,
     description: "Куриная отбивная в духовке, пармезан, грецкие орехи, ПП-соус ДиетOff, рис или мини-кукуруза, стручковая фасоль, баклажан, черри, сладкий перец.",
     nutritionVariants: [
-      { label: "Вариант из первой строки КБЖУ (в меню не уточнён гарнир)", nutrition: { kcal: 480, protein: 38, fat: 16, carbs: 42 } },
+      { label: "Гарнир не подписан в строке КБЖУ", nutrition: { kcal: 480, protein: 38, fat: 16, carbs: 42 } },
       { label: "Киноа", nutrition: { kcal: 650, protein: 45, fat: 22, carbs: 107 } }
     ]
   },
