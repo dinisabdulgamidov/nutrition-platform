@@ -251,7 +251,7 @@ export default function Home() {
             <li><CheckMark /> Калории и макронутриенты в блюдах</li>
             <li><CheckMark /> Возможность менять блюда в плане</li>
           </ul>
-          <a className="button button-primary" href="/start">Начать с себя <ArrowUpRight /></Link>
+          <Link className="button button-primary" href="/start">Начать с себя <ArrowUpRight /></Link>
           <small className="personal-footnote">Расчёты носят информационный характер и не заменяют консультацию специалиста.</small>
         </div>
       </section>
