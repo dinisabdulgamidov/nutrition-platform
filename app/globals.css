@@ -2727,3 +2727,24 @@ a:focus-visible {
  .cart-bar-total{font-size:14px}
  .public-nav{gap:0 9px}
 }
+
+
+/* Checkout recipient form — all contact data stays in component memory. */
+.checkout-recipient-intro{margin:-5px 0 16px}
+.checkout-recipient-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.checkout-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.checkout-field>span{font-size:14px;font-weight:650;color:#dfe9d7;line-height:1.4}
+.checkout-field>span>span{color:var(--accent)}
+.checkout-field input,.checkout-field textarea{width:100%;min-width:0;border:1px solid #c5e6a242;border-radius:9px;background:#111811;color:#e8eee1;padding:13px;font:16px/1.45 var(--font-body)}
+.checkout-field input{min-height:48px}
+.checkout-field textarea{min-height:92px;resize:vertical}
+.checkout-field input::placeholder,.checkout-field textarea::placeholder{color:#8f9b88}
+.checkout-field input:focus,.checkout-field textarea:focus{outline:2px solid var(--accent);outline-offset:2px}
+.checkout-field [aria-invalid="true"]{border-color:#e4ac96}
+.checkout-field-error{color:#efb6a2;font-size:13px;line-height:1.45;margin:0}
+.checkout-summary>.checkout-field-error{margin:10px 0 0}
+.checkout-field-address{grid-column:1/-1}
+.checkout-privacy-note{font-size:12px;border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
+.checkout-whatsapp:not(:disabled){background:#c5e6a2;color:#152014}
+.checkout-whatsapp svg{flex-shrink:0}
+@media(max-width:650px){.checkout-recipient-grid{grid-template-columns:1fr;gap:13px}.checkout-field-address{grid-column:auto}.checkout-whatsapp{gap:8px;font-size:14px}}

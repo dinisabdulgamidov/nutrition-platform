@@ -115,28 +115,74 @@ async function testAtWidth(width, height) {
     await page.locator('.checkout-line[data-dish-id="cherry-brownie"]').getByRole("button", {name: /^Удалить:/}).click();
     await page.waitForFunction(() => document.querySelector('[data-testid="cart-subtotal"]')?.textContent?.replace(/[^0-9]/g,"") === "2460");
     const orderText = page.getByRole("textbox", {name: "Текст заказа для WhatsApp"});
+    const recipientName = page.getByLabel("Имя получателя");
+    const recipientPhone = page.getByLabel("Номер телефона", {exact:false});
+    const recipientAddress = page.getByLabel("Адрес доставки");
+    const checkoutButton = page.getByRole("button", {name:"Оформить в WhatsApp"});
+    const expectedPhone = (process.env.EXPECT_RESTAURANT_WHATSAPP_PHONE || "").trim();
+    const configured = /^[1-9]\d{6,14}$/.test(expectedPhone);
+    assert.equal(await orderText.inputValue(), "");
+    await page.getByRole("button", {name:"Скопировать заказ"}).click();
+    assert.equal(await recipientName.getAttribute("aria-invalid"), "true");
+    await recipientName.fill("Тестовый Получатель");
+    await recipientPhone.fill("123");
+    await recipientAddress.fill("Тестовый город, улица Примерная 1, кв. 2 & 3");
+    await page.getByRole("button", {name:"Скопировать заказ"}).click();
+    assert.equal(await recipientPhone.getAttribute("aria-invalid"), "true");
+    assert.equal(await orderText.inputValue(), "");
+    await recipientPhone.fill("+1 (202) 555-0142");
     let draft = await orderText.inputValue();
     assert.match(draft, /Боул с курицей \(Гарнир: Рис\) × 1/);
     assert.match(draft, /Боул с курицей \(Гарнир: Киноа\) × 1/);
     assert.match(draft, /ПП сырники с сезонными ягодами × 2/);
     assert.match(draft, /Получение: доставка/);
+    assert.match(draft, /Имя получателя: Тестовый Получатель/);
+    assert.ok(draft.includes("Телефон: +12025550142"));
+    assert.ok(draft.includes("Адрес доставки: Тестовый город, улица Примерная 1, кв. 2 & 3"));
     assert.match(draft, /стоимость и время доставки/);
     assert.ok(!draft.includes("Брауни"));
+    assert.ok(!JSON.stringify(await page.evaluate(() => ({local: {...localStorage}, session: {...sessionStorage}}))).includes("Тестовый Получатель"));
+    assert.ok(!JSON.stringify(await page.evaluate(() => ({local: {...localStorage}, session: {...sessionStorage}}))).includes("555-0142"));
+    assert.ok(!page.url().includes("text="));
+    await noOverflow(page, "recipient form " + width);
+    await page.screenshot({path: outDir + "/recipient-" + width + ".png", fullPage:true});
     await page.getByRole("radio", {name: /Самовывоз/}).check();
+    assert.equal(await recipientAddress.count(), 0);
     draft = await orderText.inputValue();
     assert.match(draft, /Получение: самовывоз/);
-    const expectedPhone = (process.env.EXPECT_RESTAURANT_WHATSAPP_PHONE || "").trim();
-    if (/^[1-9]\d{6,14}$/.test(expectedPhone)) {
-      const checkoutLink = page.getByRole("link", {name: "Оформить в WhatsApp"});
-      const handoff = new URL(await checkoutLink.getAttribute("href"));
+    assert.ok(!draft.includes("Адрес доставки:"));
+    await page.getByRole("radio", {name: /Доставка/}).check();
+    await recipientAddress.fill("");
+    assert.equal(await orderText.inputValue(), "");
+    if (configured) {
+      await checkoutButton.click();
+      assert.equal(await recipientAddress.getAttribute("aria-invalid"), "true");
+    }
+    await recipientAddress.fill("Тестовый город, улица Примерная 1, кв. 2 & 3");
+    draft = await orderText.inputValue();
+    if (configured) {
+      // Intercept the external navigation locally; never send a real message.
+      let handoff;
+      await page.route("https://wa.me/**", async route => {
+        handoff = new URL(route.request().url());
+        await route.fulfill({status:200, contentType:"text/plain", body:"WhatsApp hand-off intercepted by test"});
+      });
+      await checkoutButton.click();
+      await page.waitForURL("https://wa.me/**");
+      assert.ok(handoff);
       assert.equal(handoff.origin, "https://wa.me");
       assert.equal(handoff.pathname, "/" + expectedPhone);
       assert.equal(handoff.searchParams.get("text"), draft);
-      // Never navigate to the test number or send a real message.
+      await page.unroute("https://wa.me/**");
     } else {
-      assert.ok(await page.getByRole("button", {name: "Оформить в WhatsApp"}).isDisabled());
+      assert.ok(await checkoutButton.isDisabled());
       assert.ok(await page.getByText("WhatsApp ресторана пока не подключён.", {exact:false}).isVisible());
     }
+    await go(page, "cart/");
+    await page.waitForFunction(() => document.querySelectorAll(".checkout-line").length === 3);
+    assert.equal(await recipientName.inputValue(), "");
+    assert.equal(await recipientPhone.inputValue(), "");
+    assert.equal(await recipientAddress.inputValue(), "");
     await page.getByRole("button", {name:"Очистить", exact:true}).click();
     await page.getByRole("button", {name:"Отмена", exact:true}).click();
     assert.equal(await page.locator(".checkout-line").count(), 3);
