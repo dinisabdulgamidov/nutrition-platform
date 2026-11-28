@@ -1,28 +1,9 @@
 import Link from "next/link";
+import { menuItems } from "./menu/menu-data";
 
-const dishes = [
-  {
-    number: "01",
-    name: "Боул с лососем",
-    description: "Лосось · авокадо · киноа · зелень",
-    tag: "Баланс белка",
-    className: "dish-photo--salmon"
-  },
-  {
-    number: "02",
-    name: "Курица и киноа",
-    description: "Куриное филе · киноа · сезонные овощи",
-    tag: "Сытный обед",
-    className: "dish-photo--chicken"
-  },
-  {
-    number: "03",
-    name: "Зелёный завтрак",
-    description: "Яйцо · авокадо · шпинат · цельный тост",
-    tag: "Лёгкое начало",
-    className: "dish-photo--breakfast"
-  }
-];
+const featuredDishes = menuItems.filter((dish) =>
+  ["dagestani-breakfast", "salmon-bowl", "chicken-udon"].includes(dish.id)
+);
 
 function ArrowUpRight() {
   return (
@@ -76,7 +57,7 @@ export default function Home() {
 
           <nav className="main-nav" aria-label="Главная навигация">
             <a href="#how-it-works">Как это работает</a>
-            <a href="#menu">Меню</a>
+            <Link href="/menu">Меню</Link>
             <a href="#philosophy">Наш подход</a>
             <Link className="nav-account" href="/account/login">Личный кабинет</Link>
           </nav>
@@ -101,9 +82,9 @@ export default function Home() {
             <Link className="button button-primary" href="/start">
               Подобрать питание <ArrowUpRight />
             </Link>
-            <a className="button button-quiet" href="#menu">
+            <Link className="button button-quiet" href="/menu">
               Смотреть меню <span className="button-arrow"><ArrowRight /></span>
-            </a>
+            </Link>
           </div>
 
           <div className="hero-benefits">
@@ -200,24 +181,35 @@ export default function Home() {
             </div>
             <div className="menu-heading-side">
               <p>В меню — блюда с понятным составом. А персональная подборка поможет увидеть то, что подходит именно тебе.</p>
-              <Link className="text-link" href="/start">Найти свои блюда <ArrowUpRight /></Link>
+              <Link className="text-link" href="/menu">Открыть всё меню <ArrowUpRight /></Link>
+              <Link className="text-link" href="/start">Подобрать под мои цели <ArrowUpRight /></Link>
             </div>
           </div>
 
-          <div className="dish-grid">
-            {dishes.map((dish) => (
-              <article className="dish-card" key={dish.number}>
-                <div className={`dish-photo ${dish.className}`}>
-                  <span className="dish-number">{dish.number}</span>
-                  <span className="dish-tag">{dish.tag}</span>
-                  <span className="dish-open" aria-hidden="true">
-                    <ArrowUpRight />
-                  </span>
+          <div className="menu-preview-grid">
+            {featuredDishes.map((dish, index) => (
+              <article className="menu-preview-card" key={dish.id}>
+                <div className="menu-preview-topline">
+                  <span>{dish.category}</span>
+                  <span>0{index + 1}</span>
                 </div>
-                <div className="dish-details">
-                  <div>
-                    <h3>{dish.name}</h3>
-                    <p>{dish.description}</p>
+                <h3>{dish.name}</h3>
+                <p>{dish.description}</p>
+                {dish.nutritionVariants?.length ? (
+                  <span className="menu-preview-macros">КБЖУ зависит от выбранного варианта</span>
+                ) : dish.nutrition ? (
+                  <span className="menu-preview-macros">
+                    {dish.nutrition.kcal} ккал · Б {dish.nutrition.protein} · Ж {dish.nutrition.fat} · У {dish.nutrition.carbs}
+                  </span>
+                ) : null}
+                <div className="menu-preview-bottom">
+                  <strong>{dish.price.toLocaleString("ru-RU")} ₽</strong>
+                  <Link href="/menu">Подробнее ↗</Link>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="menu-disclaimer">Позиции перенесены из меню, предоставленного рестораном. КБЖУ показано только там, где оно указано в исходных материалах; актуальность цен и наличие уточняйте у ресторана.</p>
                   </div>
                   <span className="dish-plus">+</span>
                 </div>
