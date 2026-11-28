@@ -78,6 +78,76 @@ async function testAtWidth(width, height) {
     assert.equal(await page.locator("#shrimp-bowl .menu-variant").count(), 3);
     await noOverflow(page, "filtered menu " + width);
 
+    // Cart starts empty. Variant selection must be explicit, and different
+    // configurations of the same dish must remain separate order lines.
+    const chickenBowl = page.locator("#chicken-bowl");
+    const addBowl = chickenBowl.getByRole("button", {name: "В корзину: Боул с курицей"});
+    assert.ok(await addBowl.isDisabled());
+    await chickenBowl.getByRole("combobox").selectOption("Рис");
+    await addBowl.click();
+    await chickenBowl.getByRole("combobox").selectOption("Киноа");
+    await addBowl.click();
+    await chooseCategory("Завтраки");
+    const addSyrniki = page.locator("#pp-syrniki .menu-add-button");
+    await addSyrniki.click();
+    await addSyrniki.click();
+    await chooseCategory("Десерты");
+    await page.locator("#cherry-brownie .menu-add-button").click();
+    await page.getByRole("link", {name: "Перейти в корзину", exact: true}).click();
+    await page.waitForURL(/\/cart\/?$/);
+    await page.waitForFunction(() => document.querySelectorAll(".checkout-line").length === 4);
+    const subtotal = page.getByTestId("cart-subtotal");
+    const amount = async () => (await subtotal.innerText()).replace(/[^0-9]/g, "");
+    assert.equal(await amount(), "2810");
+    assert.equal(await page.locator('.checkout-line[data-dish-id="chicken-bowl"]').count(), 2);
+    assert.ok((await page.locator(".checkout-nutrition-grid").innerText()).includes("4 из 5"));
+    assert.ok(await page.getByRole("radio", {name: /Доставка/}).isChecked());
+    await noOverflow(page, "checkout " + width);
+    await page.screenshot({path: outDir + "/cart-" + width + ".png", fullPage:true});
+    await page.reload({waitUntil:"networkidle"});
+    await page.waitForFunction(() => document.querySelectorAll(".checkout-line").length === 4);
+    assert.equal(await amount(), "2810", "Cart persists after reload");
+
+    const syrupLine = page.locator('.checkout-line[data-dish-id="pp-syrniki"]');
+    await syrupLine.getByRole("button", {name: /^Увеличить количество/}).click();
+    await page.waitForFunction(() => document.querySelector('[data-testid="cart-subtotal"]')?.textContent?.replace(/[^0-9]/g,"") === "3390");
+    await syrupLine.getByRole("button", {name: /^Уменьшить количество/}).click();
+    await page.locator('.checkout-line[data-dish-id="cherry-brownie"]').getByRole("button", {name: /^Удалить:/}).click();
+    await page.waitForFunction(() => document.querySelector('[data-testid="cart-subtotal"]')?.textContent?.replace(/[^0-9]/g,"") === "2460");
+    const orderText = page.getByRole("textbox", {name: "Текст заказа для WhatsApp"});
+    let draft = await orderText.inputValue();
+    assert.match(draft, /Боул с курицей \(Гарнир: Рис\) × 1/);
+    assert.match(draft, /Боул с курицей \(Гарнир: Киноа\) × 1/);
+    assert.match(draft, /ПП сырники с сезонными ягодами × 2/);
+    assert.match(draft, /Получение: доставка/);
+    assert.match(draft, /стоимость и время доставки/);
+    assert.ok(!draft.includes("Брауни"));
+    await page.getByRole("radio", {name: /Самовывоз/}).check();
+    draft = await orderText.inputValue();
+    assert.match(draft, /Получение: самовывоз/);
+    const expectedPhone = (process.env.EXPECT_RESTAURANT_WHATSAPP_PHONE || "").trim();
+    if (/^[1-9]\d{6,14}$/.test(expectedPhone)) {
+      const checkoutLink = page.getByRole("link", {name: "Оформить в WhatsApp"});
+      const handoff = new URL(await checkoutLink.getAttribute("href"));
+      assert.equal(handoff.origin, "https://wa.me");
+      assert.equal(handoff.pathname, "/" + expectedPhone);
+      assert.equal(handoff.searchParams.get("text"), draft);
+      // Never navigate to the test number or send a real message.
+    } else {
+      assert.ok(await page.getByRole("button", {name: "Оформить в WhatsApp"}).isDisabled());
+      assert.ok(await page.getByText("WhatsApp ресторана пока не подключён.", {exact:false}).isVisible());
+    }
+    await page.getByRole("button", {name:"Очистить", exact:true}).click();
+    await page.getByRole("button", {name:"Отмена", exact:true}).click();
+    assert.equal(await page.locator(".checkout-line").count(), 3);
+    await page.getByRole("button", {name:"Очистить", exact:true}).click();
+    await page.getByRole("button", {name:"Да, очистить", exact:true}).click();
+    await page.getByRole("heading", {name:"Корзина пока пуста"}).waitFor();
+    await page.reload({waitUntil:"networkidle"});
+    await page.getByRole("heading", {name:"Корзина пока пуста"}).waitFor();
+    await noOverflow(page, "empty checkout " + width);
+
+
     await go(page);
     await page.getByRole("link", {name: "Хочу подобрать питание"}).click();
     await page.waitForURL(/\/start\/?$/);
@@ -119,7 +189,7 @@ async function testAtWidth(width, height) {
     assert.equal(await page.locator(".cab-order-card").count(), 3);
     await noOverflow(page, "account " + width);
     assert.deepEqual(errors, [], "Browser errors");
-    console.log("PASS " + width + "px: routes, search, categories, form, account and layout");
+    console.log("PASS " + width + "px: routes, search, categories, cart, WhatsApp draft, form, account and layout");
   } catch (error) {
     await page.screenshot({path: outDir + "/failure-" + width + ".png", fullPage:true}).catch(() => {});
     throw error;

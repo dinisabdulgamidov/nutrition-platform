@@ -11,15 +11,16 @@ export default function CartCheckout() {
   const summary = summarizeCart(lines);
   const [fulfilment, setFulfilment] = useState<Fulfilment>("delivery");
   const [confirmClear, setConfirmClear] = useState(false);
-  const [copyStatus, setCopyStatus] = useState("");
+  const [copyFeedback, setCopyFeedback] = useState({ message: "", status: "" });
   const draftRef = useRef<HTMLTextAreaElement>(null);
   const message = orderMessage(lines, fulfilment);
   const url = whatsappLink(restaurantPhone, message);
+  const copyStatus = copyFeedback.message === message ? copyFeedback.status : "";
 
   async function copyDraft() {
     try {
       await navigator.clipboard.writeText(message);
-      setCopyStatus("Текст заказа скопирован. Его можно вставить в чат ресторана.");
+      setCopyFeedback({ message, status: "Текст заказа скопирован. Его можно вставить в чат ресторана." });
     } catch {
       const field = draftRef.current;
       if (field) {
@@ -27,7 +28,7 @@ export default function CartCheckout() {
         field.select();
         field.setSelectionRange(0, field.value.length);
       }
-      setCopyStatus("Выделили текст заказа. Скопируй его через меню браузера.");
+      setCopyFeedback({ message, status: "Текст заказа выделен. Скопируй его через меню браузера." });
     }
   }
 
@@ -91,8 +92,8 @@ export default function CartCheckout() {
           <h2 id="fulfilment-heading">Способ получения</h2>
           <fieldset className="checkout-fulfilment">
             <legend className="checkout-sr-only">Способ получения</legend>
-            <label className={fulfilment === "delivery" ? "checkout-option is-selected" : "checkout-option"}><input type="radio" name="fulfilment" value="delivery" checked={fulfilment === "delivery"} onChange={() => { setFulfilment("delivery"); setCopyStatus(""); }}/><span><strong>Доставка</strong><small>Адрес и время согласуем в чате</small></span></label>
-            <label className={fulfilment === "pickup" ? "checkout-option is-selected" : "checkout-option"}><input type="radio" name="fulfilment" value="pickup" checked={fulfilment === "pickup"} onChange={() => { setFulfilment("pickup"); setCopyStatus(""); }}/><span><strong>Самовывоз</strong><small>Ресторан подтвердит адрес и время</small></span></label>
+            <label className={fulfilment === "delivery" ? "checkout-option is-selected" : "checkout-option"}><input type="radio" name="fulfilment" value="delivery" checked={fulfilment === "delivery"} onChange={() => { setFulfilment("delivery"); }}/><span><strong>Доставка</strong><small>Адрес и время согласуем в чате</small></span></label>
+            <label className={fulfilment === "pickup" ? "checkout-option is-selected" : "checkout-option"}><input type="radio" name="fulfilment" value="pickup" checked={fulfilment === "pickup"} onChange={() => { setFulfilment("pickup"); }}/><span><strong>Самовывоз</strong><small>Ресторан подтвердит адрес и время</small></span></label>
           </fieldset>
           <div className="checkout-delivery-note">
             <strong>{fulfilment === "delivery" ? "Доставка курьером" : "Забрать заказ самостоятельно"}</strong>
