@@ -24,8 +24,6 @@ function MacroLine({ nutrition }: { nutrition: NutritionFacts }) {
 }
 
 function MenuCard({ item }: { item: MenuDish }) {
-  const [expanded, setExpanded] = useState(false);
-
   return (
     <article className="menu-product-card">
       <div className="menu-product-topline">
@@ -34,7 +32,6 @@ function MenuCard({ item }: { item: MenuDish }) {
       </div>
       <h2>{item.name}</h2>
       {item.portion ? <p className="menu-portion">{item.portion}</p> : null}
-      {item.description ? <p className="menu-description">{item.description}</p> : null}
 
       {item.nutrition ? (
         <div className="menu-nutrition">
@@ -62,15 +59,10 @@ function MenuCard({ item }: { item: MenuDish }) {
       <div className="menu-product-bottom">
         <strong className="menu-price">{item.price.toLocaleString("ru-RU")} ₽</strong>
         {item.description ? (
-          <button
-            className="menu-details-toggle"
-            type="button"
-            aria-expanded={expanded}
-            onClick={() => setExpanded((current) => !current)}
-          >
-            {expanded ? "Скрыть состав" : "Состав"}
-            <span aria-hidden="true">{expanded ? "−" : "+"}</span>
-          </button>
+          <details className="menu-product-details">
+            <summary>Состав и описание</summary>
+            <p>{item.description}</p>
+          </details>
         ) : null}
       </div>
       {expanded && item.description ? (
