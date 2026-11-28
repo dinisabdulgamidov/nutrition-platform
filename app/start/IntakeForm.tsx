@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 
 type Sex = "female" | "male" | "skip";
@@ -307,11 +308,11 @@ export default function IntakeForm() {
   return (
     <main className="intake-page">
       <div className="intake-topbar">
-        <a className="intake-brand" href="/">
+        <Link className="intake-brand" href="/">
           <span className="intake-brand__mark">Е</span>
           <span>Ем<span>Полезно</span></span>
-        </a>
-        <a className="intake-back-home" href="/">Вернуться на главную <ArrowIcon /></a>
+        </Link>
+        <Link className="intake-back-home" href="/">Вернуться на главную <ArrowIcon /></Link>
       </div>
 
       <div className="intake-shell">
@@ -539,7 +540,7 @@ export default function IntakeForm() {
               <button type="button" className="intake-next" onClick={calculate}>Получить ориентир <ArrowIcon /></button>
             )}
             {step === 3 && (
-              <a className="intake-next" href="/#menu">Перейти к меню <ArrowIcon /></a>
+              <Link className="intake-next" href="/#menu">Перейти к меню <ArrowIcon /></Link>
             )}
           </div>
         </section>
