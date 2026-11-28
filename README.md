@@ -31,7 +31,7 @@ npm run dev
 
 ## Локальная база данных
 
-Для разработки схемы используется PostgreSQL 16 в Docker Compose. Инструкции: [db/README.md](db/README.md). Конфигурация локального контейнера находится в `docker-compose.yml`; скопируйте `.env.example` в `.env` и замените тестовый пароль.
+Для разработки схемы используется PostgreSQL 16 в Docker Compose. Для серверного deployment предусмотрен multi-stage `Dockerfile`. Инструкции: [db/README.md](db/README.md). Конфигурация локального контейнера находится в `docker-compose.yml`; скопируйте `.env.example` в `.env` и замените тестовый пароль.
 
 ## Документация
 
