@@ -56,7 +56,7 @@ CREATE TABLE consent_records (
  granted_at timestamptz, withdrawn_at timestamptz,
  method text NOT NULL CHECK(method IN ('web_checkbox','e_signature','paper','other')),
  source_tenant_id uuid REFERENCES tenants(id) ON DELETE SET NULL, evidence_digest bytea,
- created_at timestamptz NOT NULL DEFAULT now(), CHECK(withdrawn_at IS NULL OR granted_at IS NOT NULL)
+ created_at timestamptz NOT NULL DEFAULT now(), CHECK(withdrawn_at IS NULL OR granted_at IS NOT NULL), UNIQUE(id,user_id)
 );
 CREATE TABLE customer_profiles (
  user_id uuid PRIMARY KEY REFERENCES platform_users(id) ON DELETE CASCADE,
@@ -86,9 +86,44 @@ CREATE TABLE tenant_customer_grants (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
  user_id uuid NOT NULL REFERENCES platform_users(id) ON DELETE CASCADE,
  scope text NOT NULL CHECK(scope IN ('order_contact','allergy_safety','nutrition_profile')),
- consent_record_id uuid NOT NULL REFERENCES consent_records(id), granted_at timestamptz NOT NULL DEFAULT now(), revoked_at timestamptz
+ consent_record_id uuid NOT NULL, granted_at timestamptz NOT NULL DEFAULT now(), revoked_at timestamptz,
+ FOREIGN KEY(consent_record_id,user_id) REFERENCES consent_records(id,user_id)
 );
 CREATE INDEX tenant_customer_grants_idx ON tenant_customer_grants(tenant_id,user_id,scope) WHERE revoked_at IS NULL;
+
+-- Only an active consent for the matching purpose may create a restaurant grant.
+CREATE OR REPLACE FUNCTION app.validate_customer_grant_consent()
+RETURNS trigger LANGUAGE plpgsql AS $
+DECLARE consent_purpose text;
+DECLARE consent_granted timestamptz;
+DECLARE consent_withdrawn timestamptz;
+BEGIN
+ SELECT purpose, granted_at, withdrawn_at
+ INTO consent_purpose, consent_granted, consent_withdrawn
+ FROM consent_records
+ WHERE id = NEW.consent_record_id AND user_id = NEW.user_id;
+
+ IF consent_granted IS NULL OR consent_withdrawn IS NOT NULL THEN
+   RAISE EXCEPTION 'A current consent record is required for this grant';
+ END IF;
+
+ IF NEW.scope = 'allergy_safety' AND consent_purpose <> 'health_special_category' THEN
+   RAISE EXCEPTION 'Allergy sharing requires health special-category consent';
+ END IF;
+ IF NEW.scope = 'nutrition_profile' AND consent_purpose <> 'nutrition_profile' THEN
+   RAISE EXCEPTION 'Nutrition profile sharing requires nutrition profile consent';
+ END IF;
+ IF NEW.scope = 'order_contact' AND consent_purpose <> 'order_fulfilment' THEN
+   RAISE EXCEPTION 'Order contact sharing requires order fulfilment consent';
+ END IF;
+ RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER validate_customer_grant_consent
+BEFORE INSERT OR UPDATE OF consent_record_id, user_id, scope, revoked_at
+ON tenant_customer_grants
+FOR EACH ROW EXECUTE FUNCTION app.validate_customer_grant_consent();
 CREATE TABLE nutrition_assessments (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL REFERENCES platform_users(id) ON DELETE CASCADE,
  formula_key text NOT NULL, formula_version text NOT NULL, inputs_snapshot jsonb NOT NULL,
@@ -176,7 +211,18 @@ CREATE POLICY identity_self ON auth_identities USING(user_id=app.current_user_id
 CREATE POLICY session_self ON auth_sessions USING(user_id=app.current_user_id()) WITH CHECK(user_id=app.current_user_id());
 CREATE POLICY membership_self ON tenant_memberships USING(user_id=app.current_user_id()) WITH CHECK(user_id=app.current_user_id());
 CREATE POLICY consent_self ON consent_records USING(user_id=app.current_user_id()) WITH CHECK(user_id=app.current_user_id());
-CREATE POLICY profile_self ON customer_profiles USING(user_id=app.current_user_id()) WITH CHECK(user_id=app.current_user_id());
+CREATE POLICY profile_self ON customer_profiles
+ USING(
+   user_id=app.current_user_id()
+   OR EXISTS(
+     SELECT 1 FROM tenant_customer_grants g
+     WHERE g.user_id=customer_profiles.user_id
+       AND g.scope='nutrition_profile'
+       AND g.revoked_at IS NULL
+       AND app.is_tenant_member(g.tenant_id)
+   )
+ )
+ WITH CHECK(user_id=app.current_user_id());
 CREATE POLICY measurement_self ON profile_measurements USING(user_id=app.current_user_id()) WITH CHECK(user_id=app.current_user_id());
 CREATE POLICY allergy_access ON customer_allergies USING(
  user_id=app.current_user_id() OR EXISTS(SELECT 1 FROM tenant_customer_grants g WHERE g.user_id=customer_allergies.user_id AND g.scope='allergy_safety' AND g.revoked_at IS NULL AND app.is_tenant_member(g.tenant_id))
