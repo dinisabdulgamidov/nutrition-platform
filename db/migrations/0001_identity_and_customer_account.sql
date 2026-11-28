@@ -1,5 +1,6 @@
 -- EmPolezno customer identity and account schema (PostgreSQL 15+).
 -- Initial draft only: test on a disposable DB before production.
+CREATE SCHEMA IF NOT EXISTS app;
 CREATE TABLE tenants (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  name text NOT NULL, slug text NOT NULL UNIQUE, primary_domain text UNIQUE,
@@ -93,7 +94,7 @@ CREATE INDEX tenant_customer_grants_idx ON tenant_customer_grants(tenant_id,user
 
 -- Only an active consent for the matching purpose may create a restaurant grant.
 CREATE OR REPLACE FUNCTION app.validate_customer_grant_consent()
-RETURNS trigger LANGUAGE plpgsql AS $
+RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE consent_purpose text;
 DECLARE consent_granted timestamptz;
 DECLARE consent_withdrawn timestamptz;
@@ -118,12 +119,39 @@ BEGIN
  END IF;
  RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER validate_customer_grant_consent
-BEFORE INSERT OR UPDATE OF consent_record_id, user_id, scope, revoked_at
+BEFORE INSERT OR UPDATE OF consent_record_id, user_id, scope
 ON tenant_customer_grants
 FOR EACH ROW EXECUTE FUNCTION app.validate_customer_grant_consent();
+
+-- Withdrawing consent revokes every active restaurant grant created from it.
+-- Revocation itself must not re-run the consent-validation trigger above.
+CREATE OR REPLACE FUNCTION app.revoke_customer_grants_after_consent_change()
+RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+ IF NEW.withdrawn_at IS NOT NULL OR NEW.granted_at IS NULL THEN
+   UPDATE tenant_customer_grants
+   SET revoked_at = COALESCE(NEW.withdrawn_at, now())
+   WHERE consent_record_id = NEW.id
+     AND revoked_at IS NULL;
+ END IF;
+ RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER revoke_customer_grants_after_consent_change
+AFTER UPDATE OF granted_at, withdrawn_at ON consent_records
+FOR EACH ROW
+WHEN (
+  (NEW.granted_at IS NULL OR NEW.withdrawn_at IS NOT NULL)
+  AND (
+    OLD.granted_at IS DISTINCT FROM NEW.granted_at
+    OR OLD.withdrawn_at IS DISTINCT FROM NEW.withdrawn_at
+  )
+)
+EXECUTE FUNCTION app.revoke_customer_grants_after_consent_change();
 CREATE TABLE nutrition_assessments (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL REFERENCES platform_users(id) ON DELETE CASCADE,
  formula_key text NOT NULL, formula_version text NOT NULL, inputs_snapshot jsonb NOT NULL,
@@ -179,7 +207,6 @@ CREATE INDEX order_status_events_idx ON order_status_events(order_id,created_at)
 
 -- Server sets app.user_id only after validating the signed session. Use a non-owner,
 -- non-BYPASSRLS application DB role in production. Context never comes from browser input.
-CREATE SCHEMA IF NOT EXISTS app;
 CREATE OR REPLACE FUNCTION app.current_user_id() RETURNS uuid LANGUAGE sql STABLE AS $$
  SELECT nullif(current_setting('app.user_id',true),'')::uuid
 $$;
@@ -235,7 +262,7 @@ CREATE POLICY diary_self ON food_diary_entries USING(user_id=app.current_user_id
 CREATE POLICY diary_items_self ON food_diary_items USING(EXISTS(SELECT 1 FROM food_diary_entries e WHERE e.id=entry_id AND e.user_id=app.current_user_id())) WITH CHECK(EXISTS(SELECT 1 FROM food_diary_entries e WHERE e.id=entry_id AND e.user_id=app.current_user_id()));
 CREATE POLICY meal_plan_items_self ON meal_plan_items USING(EXISTS(SELECT 1 FROM meal_plans p WHERE p.id=meal_plan_id AND p.user_id=app.current_user_id())) WITH CHECK(EXISTS(SELECT 1 FROM meal_plans p WHERE p.id=meal_plan_id AND p.user_id=app.current_user_id()));
 CREATE POLICY order_access ON customer_orders USING(customer_user_id=app.current_user_id() OR app.is_tenant_member(tenant_id)) WITH CHECK(customer_user_id=app.current_user_id() OR app.is_tenant_member(tenant_id));
-CREATE POLICY order_item_access ON customer_order_items USING(EXISTS(SELECT 1 FROM customer_orders o WHERE o.id=order_id AND (o.customer_user_id=app.current_user_id() OR app.is_tenant_member(o.tenant_id)))) WITH CHECK(EXISTS(SELECT 1 FROM customer_orders o WHERE o.id=order_id AND app.is_tenant_member(o.tenant_id)));
+CREATE POLICY order_item_access ON customer_order_items USING(EXISTS(SELECT 1 FROM customer_orders o WHERE o.id=order_id AND (o.customer_user_id=app.current_user_id() OR app.is_tenant_member(o.tenant_id)))) WITH CHECK(EXISTS(SELECT 1 FROM customer_orders o WHERE o.id=order_id AND (o.customer_user_id=app.current_user_id() OR app.is_tenant_member(o.tenant_id))));
 CREATE POLICY order_event_access ON order_status_events USING(EXISTS(SELECT 1 FROM customer_orders o WHERE o.id=order_id AND (o.customer_user_id=app.current_user_id() OR app.is_tenant_member(o.tenant_id)))) WITH CHECK(EXISTS(SELECT 1 FROM customer_orders o WHERE o.id=order_id AND app.is_tenant_member(o.tenant_id)));
 
 -- auth_challenges remains server-only: grant access only to a restricted auth-service DB role.
