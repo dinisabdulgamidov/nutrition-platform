@@ -9,3 +9,6 @@ dist
 .env.*
 *.log
 .DS_Store
+
+.preview
+smoke-artifacts

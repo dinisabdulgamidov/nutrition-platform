@@ -10,6 +10,7 @@ export type NutritionVariant = {
   nutrition: NutritionFacts;
 };
 
+// Values are verbatim menu figures, not independently verified nutrition data.
 export type MenuDish = {
   id: string;
   name: string;
@@ -181,7 +182,7 @@ export const menuItems: MenuDish[] = [
   },
   {
     id: "tuna-pp-sandwich",
-    name: "ПП сэндвич на безглютеновой муке с тунцом",
+    name: "ПП сэндвич на безлактозной муке с тунцом",
     category: "Сэндвичи",
     price: 420,
     nutrition: { kcal: 356, protein: 20, fat: 15, carbs: 42 }
@@ -190,7 +191,7 @@ export const menuItems: MenuDish[] = [
   // Основные блюда
   {
     id: "zucchini-waffle",
-    name: "Вафля из цуккини с сёмгой или куриной грудкой",
+    name: "Вафля из цуккини с сёмгой или куриной грудкой, яйцом пашот и ПП-ореховым соусом",
     category: "Основные блюда",
     price: 650,
     description: "Цуккини-вафля, малосольная сёмга или куриная грудка, авокадо, яйцо пашот, ПП-ореховый соус, тыквенные семена.",
@@ -263,7 +264,7 @@ export const menuItems: MenuDish[] = [
     name: "Курица под сыром с рисом, булгуром или киноа и овощами ДиетOff",
     category: "Основные блюда",
     price: 650,
-    description: "Куриная отбивная в духовке, пармезан, грецкие орехи, ПП-соус ДиетOff, рис или мини-кукуруза, стручковая фасоль, баклажан, черри, сладкий перец.",
+    description: "Куриная отбивная в духовке, пармезан, грецкие орехи, ПП-соус ДиетOff, рис, мини-кукуруза, стручковая фасоль, баклажан, черри, сладкий перец.",
     nutritionVariants: [
       { label: "Гарнир не подписан в строке КБЖУ", nutrition: { kcal: 480, protein: 38, fat: 16, carbs: 42 } },
       { label: "Киноа", nutrition: { kcal: 650, protein: 45, fat: 22, carbs: 107 } }

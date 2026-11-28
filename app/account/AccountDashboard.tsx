@@ -20,6 +20,12 @@ const startMeals = [
   { id: 4, time: "19:00", type: "Ужин", name: "Лосось с овощами", note: "Лосось · брокколи · лимон", kcal: 490, eaten: false }
 ];
 
+const initialWeightHistory = [
+  { label: "04 ноя", value: 82.4 }, { label: "08 ноя", value: 81.9 },
+  { label: "12 ноя", value: 81.1 }, { label: "16 ноя", value: 80.8 },
+  { label: "20 ноя", value: 80.1 }, { label: "24 ноя", value: 79.6 }
+];
+
 const orders = [
   { id: "1042", date: "26 ноября · 14:30", restaurant: "Green Kitchen · Махачкала", status: "Доставлен", total: "1 240 ₽", dishes: "Курица с киноа, зелёный салат" },
   { id: "1038", date: "23 ноября · 19:10", restaurant: "Green Kitchen · Махачкала", status: "Доставлен", total: "890 ₽", dishes: "Боул с лососем, морс без сахара" },
@@ -37,7 +43,8 @@ function Macro({ label, value, target, tone }: { label: string; value: number; t
 export default function AccountDashboard() {
   const [section, setSection] = useState<Section>("overview");
   const [meals, setMeals] = useState(startMeals);
-  const [weight, setWeight] = useState("79,6");
+  const [weightHistory, setWeightHistory] = useState(initialWeightHistory);
+  const [orderFilter, setOrderFilter] = useState<"all" | "delivered" | "active">("all");
   const [weightDraft, setWeightDraft] = useState("");
   const [weightNotice, setWeightNotice] = useState("");
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -48,6 +55,13 @@ export default function AccountDashboard() {
   const [allergies, setAllergies] = useState(["Арахис", "Креветки"]);
   const [allergyDraft, setAllergyDraft] = useState("");
 
+  const latestWeight = weightHistory[weightHistory.length - 1].value;
+  const weight = latestWeight.toLocaleString("ru-RU", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const chartMin = Math.min(...weightHistory.map(row => row.value));
+  const chartMax = Math.max(...weightHistory.map(row => row.value));
+  const points = weightHistory.map((row, i) => ({x: 10 + i * 420 / Math.max(1, weightHistory.length - 1), y: 20 + (chartMax - row.value) * 108 / Math.max(1, chartMax - chartMin)}));
+  const chartPath = points.map((point, i) => (i === 0 ? "M" : "L") + point.x + " " + point.y).join(" ");
+  const visibleOrders = orders.filter(order => orderFilter === "all" || (orderFilter === "delivered" ? order.status === "Доставлен" : order.status !== "Доставлен"));
   const eaten = meals.filter((m) => m.eaten);
   const calories = eaten.reduce((n, m) => n + m.kcal, 0);
 
@@ -62,7 +76,7 @@ export default function AccountDashboard() {
       setWeightNotice("Укажи корректный вес от 35 до 300 кг.");
       return;
     }
-    setWeight(value.toFixed(1).replace(".", ","));
+    setWeightHistory(rows => [...rows, {label: "Новая №" + (rows.length - initialWeightHistory.length + 1), value: Math.round(value * 10) / 10}]);
     setWeightDraft("");
     setWeightNotice("Запись добавлена только в демо-состояние страницы.");
   }
@@ -115,7 +129,7 @@ export default function AccountDashboard() {
       </div>
 
       <div className="cab-content">
-        <div className="cab-notice"><b>i</b><span><strong>Демонстрационный кабинет.</strong> Все имя, показатели, записи и заказы вымышлены. Изменения хранятся только в состоянии этой страницы.</span></div>
+        <div className="cab-notice"><b>i</b><span><strong>Демонстрационный кабинет.</strong> Имя, показатели, записи и заказы вымышлены. Используй только вымышленные данные. Изменения исчезнут после обновления страницы.</span></div>
 
         {section === "overview" && <>
           <div className="cab-welcome"><div><span className="cab-eyebrow">ТВОЙ ЛИЧНЫЙ БАЛАНС</span><h1>Добрый день, {name}<em>.</em></h1><p>Маленькие последовательные шаги складываются в большие изменения.</p></div><Link className="cab-primary" href="/start">Обновить план <Arrow/></Link></div>
@@ -128,15 +142,15 @@ export default function AccountDashboard() {
             </section>
             <section className="cab-card">
               <div className="cab-card-title"><div><span className="cab-eyebrow">ДИНАМИКА</span><h2>Твой прогресс</h2></div><button className="cab-icon-button" type="button" onClick={() => setSection("progress")} aria-label="Открыть прогресс"><Arrow/></button></div>
-              <div className="cab-weight-summary"><strong>{weight} <small>кг</small></strong><span>−2,8 кг <small>за период · демо</small></span></div>
-              <svg className="cab-chart" viewBox="0 0 440 150" role="img" aria-label="Демонстрационный график изменения веса">
+              <div className="cab-weight-summary"><strong>{weight} <small>кг</small></strong><span>{(latestWeight - initialWeightHistory[0].value).toLocaleString("ru-RU", { maximumFractionDigits: 1, signDisplay: "exceptZero" })} кг <small>от первой записи · демо</small></span></div>
+              <svg className="cab-chart" viewBox="0 0 440 150" role="img" aria-label="Демонстрационный график истории измерений веса">
                 <defs><linearGradient id="cabArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#C5E6A2" stopOpacity=".22"/><stop offset="100%" stopColor="#C5E6A2" stopOpacity="0"/></linearGradient></defs>
                 {[25,65,105].map((y)=><line key={y} x1="8" x2="432" y1={y} y2={y} stroke="rgba(235,242,226,.1)" strokeDasharray="3 5"/>)}
-                <path d="M10 28 C55 33 65 43 102 49 S158 59 185 70 S233 73 270 87 S325 96 350 108 S400 117 430 128 L430 146 L10 146Z" fill="url(#cabArea)"/>
-                <path d="M10 28 C55 33 65 43 102 49 S158 59 185 70 S233 73 270 87 S325 96 350 108 S400 117 430 128" fill="none" stroke="#C5E6A2" strokeWidth="2.7" strokeLinecap="round"/>
-                <circle cx="430" cy="128" r="4.5" fill="#C5E6A2" stroke="#1b2419" strokeWidth="3"/>
+                <path d={chartPath + " L430 146 L10 146Z"} fill="url(#cabArea)"/>
+                <path d={chartPath} fill="none" stroke="#C5E6A2" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round"/>
+                <circle cx={points[points.length - 1].x} cy={points[points.length - 1].y} r="4.5" fill="#C5E6A2" stroke="#1b2419" strokeWidth="3"/>
               </svg>
-              <div className="cab-chart-labels"><span>04 ноя</span><span>12 ноя</span><span>20 ноя</span><span>24 ноя</span></div>
+              <div className="cab-chart-labels"><span>{weightHistory[0].label}</span><span>{weightHistory[weightHistory.length - 1].label}</span></div>
               <button type="button" className="cab-link-button" onClick={() => setSection("progress")}>Вся история измерений <Arrow/></button>
             </section>
           </div>
@@ -152,27 +166,28 @@ export default function AccountDashboard() {
 
         {section === "progress" && <>
           <div className="cab-section-heading"><span className="cab-eyebrow">ПОСЛЕДОВАТЕЛЬНОСТЬ ВАЖНЕЕ СКОРОСТИ</span><h1>Твой прогресс</h1><p>История измерений помогает замечать тенденции. Краткосрочные колебания веса — обычная часть жизни.</p></div>
-          <div className="cab-stat-grid"><div className="cab-card"><span>ТЕКУЩИЙ ВЕС</span><strong>{weight} <small>кг</small></strong><small>последняя запись</small></div><div className="cab-card"><span>ПЕРВАЯ ЗАПИСЬ</span><strong>82,4 <small>кг</small></strong><small>04 ноября · демо</small></div><div className="cab-card"><span>ИЗМЕРЕНИЙ</span><strong>6</strong><small>в демонстрационной истории</small></div></div>
-          <section className="cab-card cab-wide-card"><div className="cab-card-title"><div><span className="cab-eyebrow">ИСТОРИЯ ИЗМЕРЕНИЙ</span><h2>Изменение веса</h2></div></div><div className="cab-history">{[["04 ноя","82,4"],["08 ноя","81,9"],["12 ноя","81,1"],["16 ноя","80,8"],["20 ноя","80,1"],["24 ноя",weight]].map((row,i)=><div className="cab-history-row" key={row[0]+i}><span>{row[0]}</span><i><b style={{width:(95-i*11)+"%"}}/></i><strong>{row[1]} кг</strong></div>)}</div><form className="cab-add-weight" onSubmit={addWeight}><label><span>Добавить новую запись веса</span><input value={weightDraft} onChange={(e)=>setWeightDraft(e.target.value)} inputMode="decimal" placeholder="Например, 79,2"/></label><button className="cab-primary" type="submit">Добавить запись <Arrow/></button></form>{weightNotice && <p className="cab-inline-message">{weightNotice}</p>}</section>
+          <div className="cab-stat-grid"><div className="cab-card"><span>ТЕКУЩИЙ ВЕС</span><strong>{weight} <small>кг</small></strong><small>последняя запись</small></div><div className="cab-card"><span>ПЕРВАЯ ЗАПИСЬ</span><strong>82,4 <small>кг</small></strong><small>04 ноября · демо</small></div><div className="cab-card"><span>ИЗМЕРЕНИЙ</span><strong>{weightHistory.length}</strong><small>в демонстрационной истории</small></div></div>
+          <section className="cab-card cab-wide-card"><div className="cab-card-title"><div><span className="cab-eyebrow">ИСТОРИЯ ИЗМЕРЕНИЙ</span><h2>Изменение веса</h2></div></div><div className="cab-history">{weightHistory.map((row,i)=><div className="cab-history-row" key={row.label+i}><span>{row.label}</span><i><b style={{width:Math.max(5, row.value / Math.max(1, chartMax) * 100)+"%"}}/></i><strong>{row.value.toLocaleString("ru-RU", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} кг</strong></div>)}</div><form className="cab-add-weight" onSubmit={addWeight}><label><span>Добавить новую запись веса</span><input value={weightDraft} onChange={(e)=>setWeightDraft(e.target.value)} inputMode="decimal" placeholder="Например, 79,2 (демо)"/></label><button className="cab-primary" type="submit">Добавить запись <Arrow/></button></form>{weightNotice && <p className="cab-inline-message">{weightNotice}</p>}</section>
           <p className="cab-disclaimer">Данные вымышлены. График отражает только записи веса и не является медицинской оценкой здоровья.</p>
         </>}
 
         {section === "orders" && <>
           <div className="cab-section-heading"><span className="cab-eyebrow">ТВОИ ПОКУПКИ</span><h1>Мои заказы</h1><p>В едином кабинете можно будет видеть заказы из разных ресторанов, не смешивая доступ к данным между ними.</p></div>
-          <div className="cab-filter-row"><span className="is-active">Все заказы · 3</span><span>Доставленные</span><span>В пути</span></div>
-          <div className="cab-order-list">{orders.map((order)=><article className="cab-card cab-order-card" key={order.id}><div className="cab-order-head"><div><span className="cab-eyebrow">ЗАКАЗ №{order.id}</span><h2>{order.restaurant}</h2><p>{order.date}</p></div><b className="cab-status">{order.status}</b></div><div className="cab-order-middle"><span>▣</span><div><strong>{order.dishes}</strong><small>Исторический состав заказа · демо</small></div><b>{order.total}</b></div><div className="cab-order-bottom"><button className="cab-link-button" type="button" onClick={()=>setExpanded(expanded===order.id?null:order.id)}>{expanded===order.id?"Скрыть":"Детали и статусы"} <Arrow/></button><small>Повтор заказа появится после подключения корзины.</small></div>{expanded===order.id && <div className="cab-timeline">{["Заказ принят","Готовится на кухне","Передан курьеру","Доставлен"].map((item)=><div key={item}><i>✓</i><span>{item}</span><small>Выполнено</small></div>)}</div>}</article>)}</div>
+          <div className="cab-filter-row" role="group" aria-label="Фильтр заказов">{([{id:"all",label:"Все заказы"}, {id:"delivered",label:"Доставленные"}, {id:"active",label:"В пути"}] as const).map(filter => <button key={filter.id} type="button" className={orderFilter === filter.id ? "is-active" : ""} aria-pressed={orderFilter === filter.id} onClick={() => setOrderFilter(filter.id)}>{filter.label}</button>)}</div>
+          {visibleOrders.length === 0 && <p className="cab-disclaimer" role="status">В этой категории нет демонстрационных заказов.</p>}
+          <div className="cab-order-list">{visibleOrders.map((order)=><article className="cab-card cab-order-card" key={order.id}><div className="cab-order-head"><div><span className="cab-eyebrow">ЗАКАЗ №{order.id}</span><h2>{order.restaurant}</h2><p>{order.date}</p></div><b className="cab-status">{order.status}</b></div><div className="cab-order-middle"><span>▣</span><div><strong>{order.dishes}</strong><small>Исторический состав заказа · демо</small></div><b>{order.total}</b></div><div className="cab-order-bottom"><button className="cab-link-button" type="button" onClick={()=>setExpanded(expanded===order.id?null:order.id)}>{expanded===order.id?"Скрыть":"Детали и статусы"} <Arrow/></button><small>Повтор заказа появится после подключения корзины.</small></div>{expanded===order.id && <div className="cab-timeline">{["Заказ принят","Готовится на кухне","Передан курьеру","Доставлен"].map((item)=><div key={item}><i>✓</i><span>{item}</span><small>Выполнено</small></div>)}</div>}</article>)}</div>
         </>}
 
         {section === "profile" && <>
           <div className="cab-section-heading"><span className="cab-eyebrow">ТВОИ ДАННЫЕ</span><h1>Мой профиль</h1><p>В реальном кабинете изменения будут подтверждаться и сохраняться на защищённом сервере.</p></div>
           <form className="cab-card cab-profile-form" onSubmit={saveProfile}>
             <div className="cab-card-title"><div><span className="cab-eyebrow">ОСНОВНАЯ ИНФОРМАЦИЯ</span><h2>Личные данные</h2></div><span className="cab-demo-label"><i/> Демо</span></div>
-            <div className="cab-profile-fields"><label><span>Имя</span><input value={name} onChange={(e)=>setName(e.target.value)}/></label><label><span>Электронная почта</span><input type="email" value={email} onChange={(e)=>setEmail(e.target.value)}/></label><label><span>Номер телефона</span><input value={phone} onChange={(e)=>setPhone(e.target.value)}/></label><label><span>Рост</span><input value="174 см" readOnly/></label></div>
+            <div className="cab-profile-fields"><label><span>Имя</span><input autoComplete="off" maxLength={60} value={name} onChange={(e)=>setName(e.target.value)}/></label><label><span>Электронная почта</span><input type="email" autoComplete="off" value={email} onChange={(e)=>setEmail(e.target.value)}/></label><label><span>Номер телефона</span><input autoComplete="off" value={phone} onChange={(e)=>setPhone(e.target.value)}/></label><label><span>Рост</span><input value="174 см" readOnly/></label></div>
             <div className="cab-separator"/>
             <div><span className="cab-eyebrow">ПИЩЕВАЯ БЕЗОПАСНОСТЬ</span><h2 className="cab-profile-subtitle">Аллергии и ограничения</h2><p className="cab-profile-help">В настоящем сервисе эти сведения будут храниться с отдельным согласием. Ресторан получит только необходимый доступ к конкретному заказу.</p></div>
             <div className="cab-allergies">{allergies.map((a)=><span key={a}>{a}<button type="button" onClick={()=>setAllergies((items)=>items.filter((x)=>x!==a))} aria-label={"Удалить "+a}>×</button></span>)}</div>
             <div className="cab-add-allergy"><input value={allergyDraft} onChange={(e)=>setAllergyDraft(e.target.value)} placeholder="Добавить аллерген (демо)"/><button type="button" onClick={addAllergy}>Добавить</button></div>
-            <button type="submit" className="cab-primary">Сохранить изменения <Arrow/></button>
+            <button type="submit" className="cab-primary">Применить в демо <Arrow/></button>
             {profileNotice && <p className="cab-inline-message">{profileNotice}</p>}
           </form>
           <section className="cab-card cab-privacy"><div><span className="cab-eyebrow">КОНТРОЛЬ ДАННЫХ</span><h2>Приватность и доступ</h2><p>Здесь появятся согласия на обработку данных, список ресторанов с разрешённым доступом, экспорт и удаление аккаунта.</p></div><span>⌑</span></section>

@@ -3,44 +3,62 @@
 import { useMemo, useState } from "react";
 import { menuCategories, menuItems, type MenuDish, type NutritionFacts } from "./menu-data";
 
+function normalize(value: string) {
+  return value.toLocaleLowerCase("ru-RU").replaceAll("ё", "е").trim();
+}
+
+function countLabel(count: number) {
+  const last = count % 10, lastTwo = count % 100;
+  return count + " " + (lastTwo >= 11 && lastTwo <= 14 ? "позиций" : last === 1 ? "позиция" : last >= 2 && last <= 4 ? "позиции" : "позиций");
+}
+
+function needsReview(nutrition: NutritionFacts) {
+  const { kcal, protein, fat, carbs } = nutrition;
+  if (kcal === undefined || protein === undefined || fat === undefined || carbs === undefined) return true;
+  // A rough consistency check, not a recalculation of the source values.
+  const roughCalories = protein * 4 + fat * 9 + carbs * 4;
+  return Math.abs(roughCalories - kcal) > Math.max(50, kcal * 0.15);
+}
+
 function MacroLine({ nutrition }: { nutrition: NutritionFacts }) {
   const values = [
-    { label: "Ккал", value: nutrition.kcal },
-    { label: "Б", value: nutrition.protein },
-    { label: "Ж", value: nutrition.fat },
-    { label: "У", value: nutrition.carbs }
+    { label: "Ккал", value: nutrition.kcal, unit: "" },
+    { label: "Белки", value: nutrition.protein, unit: " г" },
+    { label: "Жиры", value: nutrition.fat, unit: " г" },
+    { label: "Углеводы", value: nutrition.carbs, unit: " г" }
   ];
-
   return (
-    <div className="menu-macro-line" aria-label="Пищевая ценность">
-      {values.map((entry) => (
-        <span key={entry.label}>
-          <small>{entry.label}</small>
-          <strong>{entry.value ?? "—"}</strong>
-        </span>
-      ))}
-    </div>
+    <>
+      <dl className="menu-macro-line" aria-label="КБЖУ из исходного меню">
+        {values.map((entry) => (
+          <div key={entry.label}>
+            <dt>{entry.label}</dt>
+            <dd>{entry.value === undefined ? "—" : entry.value + entry.unit}</dd>
+          </div>
+        ))}
+      </dl>
+      {needsReview(nutrition) && <p className="menu-data-warning">КБЖУ требует уточнения у ресторана.</p>}
+    </>
   );
 }
 
 function MenuCard({ item }: { item: MenuDish }) {
   return (
-    <article className="menu-product-card">
+    <article className="menu-product-card" id={item.id}>
       <div className="menu-product-topline">
         <span>{item.category}</span>
-        <span className="menu-product-marker">ЕП</span>
+        <strong className="menu-price">{item.price.toLocaleString("ru-RU")} ₽</strong>
       </div>
-      <h2>{item.name}</h2>
-      {item.portion ? <p className="menu-portion">{item.portion}</p> : null}
-
-      {item.nutrition ? (
+      <h3>{item.name}</h3>
+      {item.portion && <p className="menu-portion">{item.portion}</p>}
+      <p className="menu-description">{item.description || "Подробный состав в исходном меню не указан."}</p>
+      {item.nutrition && (
         <div className="menu-nutrition">
-          <span className="menu-nutrition-label">На порцию · КБЖУ</span>
+          <span className="menu-nutrition-label">КБЖУ из меню</span>
           <MacroLine nutrition={item.nutrition} />
         </div>
-      ) : null}
-
-      {item.nutritionVariants?.length ? (
+      )}
+      {!!item.nutritionVariants?.length && (
         <div className="menu-variants">
           <span className="menu-nutrition-label">КБЖУ по вариантам</span>
           {item.nutritionVariants.map((variant) => (
@@ -50,21 +68,10 @@ function MenuCard({ item }: { item: MenuDish }) {
             </div>
           ))}
         </div>
-      ) : null}
-
-      {!item.nutrition && !item.nutritionVariants?.length ? (
-        <p className="menu-no-nutrition">КБЖУ в исходном меню не указано</p>
-      ) : null}
-
-      <div className="menu-product-bottom">
-        <strong className="menu-price">{item.price.toLocaleString("ru-RU")} ₽</strong>
-        {item.description ? (
-          <details className="menu-product-details">
-            <summary>Состав и описание</summary>
-            <p>{item.description}</p>
-          </details>
-        ) : null}
-      </div>
+      )}
+      {!item.nutrition && !item.nutritionVariants?.length && (
+        <p className="menu-no-nutrition">КБЖУ в исходном меню не указано.</p>
+      )}
     </article>
   );
 }
@@ -74,62 +81,55 @@ export default function MenuCatalog() {
   const [search, setSearch] = useState("");
 
   const filteredItems = useMemo(() => {
-    const normalizedSearch = search.trim().toLocaleLowerCase("ru-RU");
-
+    const words = normalize(search).split(/\s+/).filter(Boolean);
     return menuItems.filter((item) => {
       const matchesCategory = activeCategory === "Все" || item.category === activeCategory;
-      const searchableText = [item.name, item.category, item.description ?? ""]
-        .join(" ")
-        .toLocaleLowerCase("ru-RU");
-      return matchesCategory && (!normalizedSearch || searchableText.includes(normalizedSearch));
+      const searchableText = normalize([item.name, item.category, item.description ?? "", ...(item.nutritionVariants?.map(v => v.label) ?? [])].join(" "));
+      return matchesCategory && words.every(word => searchableText.includes(word));
     });
   }, [activeCategory, search]);
+
+  const groups = menuCategories.filter(category => category !== "Все")
+    .map(category => ({ category, items: filteredItems.filter(item => item.category === category) }))
+    .filter(group => group.items.length > 0);
+
+  function reset() {
+    setSearch("");
+    setActiveCategory("Все");
+  }
 
   return (
     <section className="menu-catalog" aria-label="Каталог блюд">
       <div className="menu-catalog-toolbar">
-        <label className="menu-search">
-          <span className="menu-search-icon" aria-hidden="true">⌕</span>
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Найти блюдо или ингредиент"
-            aria-label="Найти блюдо или ингредиент"
-          />
-          {search ? (
-            <button type="button" onClick={() => setSearch("")} aria-label="Очистить поиск">×</button>
-          ) : null}
-        </label>
-        <span className="menu-result-count">{filteredItems.length} позиций</span>
+        <div className="menu-search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" strokeWidth="1.7"/><path d="m16 16 4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
+          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Найти блюдо" aria-label="Поиск по меню" />
+          {search && <button type="button" onClick={() => setSearch("")} aria-label="Очистить поиск">×</button>}
+        </div>
+        <label className="menu-mobile-category"><span>Категория</span><select aria-label="Категория меню" value={activeCategory} onChange={(event) => setActiveCategory(event.target.value as (typeof menuCategories)[number])}>{menuCategories.map(category => <option value={category} key={category}>{category === "Все" ? "Все категории" : category}</option>)}</select></label>
+        <span className="menu-result-count" role="status">{countLabel(filteredItems.length)}</span>
       </div>
-
-      <div className="menu-category-list" aria-label="Категории меню">
+      <div className="menu-category-list" role="group" aria-label="Категории меню">
         {menuCategories.map((category) => (
-          <button
-            className={activeCategory === category ? "is-active" : ""}
-            key={category}
-            type="button"
-            aria-pressed={activeCategory === category}
-            onClick={() => setActiveCategory(category)}
-          >
+          <button className={activeCategory === category ? "is-active" : ""} key={category} type="button" aria-pressed={activeCategory === category} onClick={() => setActiveCategory(category)}>
             {category}
           </button>
         ))}
       </div>
-
-      {filteredItems.length ? (
-        <div className="menu-product-grid">
-          {filteredItems.map((item) => <MenuCard item={item} key={item.id} />)}
-        </div>
-      ) : (
+      <div className="menu-filter-info">
+        <span>Поиск по названию и составу; не проверка аллергенов.</span>
+        {(activeCategory !== "Все" || search) && <button type="button" onClick={reset}>Сбросить фильтры</button>}
+      </div>
+      {groups.length ? groups.map(group => (
+        <section className="menu-category-section" key={group.category}>
+          <div className="menu-category-heading"><h2>{group.category}</h2><span>{countLabel(group.items.length)}</span></div>
+          <div className="menu-product-grid">{group.items.map(item => <MenuCard item={item} key={item.id} />)}</div>
+        </section>
+      )) : (
         <div className="menu-empty-state">
-          <span>✳</span>
           <h2>Ничего не нашлось</h2>
           <p>Попробуй изменить запрос или выбрать другую категорию.</p>
-          <button type="button" onClick={() => { setSearch(""); setActiveCategory("Все"); }}>
-            Сбросить фильтры
-          </button>
+          <button type="button" onClick={reset}>Сбросить фильтры</button>
         </div>
       )}
     </section>
