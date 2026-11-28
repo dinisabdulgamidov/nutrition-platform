@@ -1,6 +1,7 @@
 import Link from "next/link";
 import PublicHeader, { SiteBrand } from "./components/PublicHeader";
 import { menuItems } from "./menu/menu-data";
+import { hasRestaurantPhone } from "./order/order-model";
 
 const featuredDishes = menuItems.filter((dish) =>
   ["dagestani-breakfast", "salmon-bowl", "chicken-udon"].includes(dish.id)
@@ -35,7 +36,7 @@ export default function Home() {
     <main>
       <div className="announcement">
         <span className="announcement-dot" />
-        Демонстрационная версия · Заказы пока недоступны
+        {hasRestaurantPhone ? "Заказы через WhatsApp · Доставка и самовывоз" : "Корзина доступна · WhatsApp пока не подключён"}
         <a href="#how-it-works">Узнать как <ArrowUpRight /></a>
       </div>
 
@@ -46,7 +47,7 @@ export default function Home() {
           <div className="eyebrow"><span /> ЕДА В РИТМЕ ТВОЕЙ ЖИЗНИ</div>
           <h1>Питание, которое <em>работает</em> на тебя.</h1>
           <p className="hero-description">
-            Изучи меню ресторана и рассчитай предварительный ориентир питания. Персональный подбор блюд и оформление заказов будут доступны после подключения необходимых сервисов.
+            Выбирай блюда из меню ресторана, собирай свой заказ и сравнивай КБЖУ. Получение и оплату согласуй с рестораном в WhatsApp после подключения его номера.
           </p>
 
           <div className="hero-actions">
@@ -137,7 +138,7 @@ export default function Home() {
             <div className="step-top"><span>03</span><span className="step-symbol">↗</span></div>
             <div className="step-line" />
             <h3>Выбирай с удовольствием</h3>
-            <p>Открой каталог, сравни блюда и цены. Подбор рациона, доставка и самовывоз ещё в разработке.</p>
+            <p>Выбирай блюда, добавляй в корзину, указывай доставку или самовывоз. Заказ и оплату ресторан подтверждает в WhatsApp.</p>
             <span className="step-foot">ТВОЁ МЕНЮ</span>
           </article>
         </div>

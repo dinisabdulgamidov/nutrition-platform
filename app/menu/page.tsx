@@ -3,6 +3,7 @@ import Link from "next/link";
 import PublicHeader, { SiteBrand } from "../components/PublicHeader";
 import MenuCatalog from "./MenuCatalog";
 import { menuItems } from "./menu-data";
+import { hasRestaurantPhone } from "../order/order-model";
 
 export const metadata: Metadata = {
   title: "Меню — ЕмПолезно",
@@ -28,7 +29,7 @@ export default function MenuPage() {
         </div>
         <div className="menu-page-note">
           <span>✳</span>
-          <p>Заказ пока недоступен. Цены, состав и КБЖУ требуют подтверждения рестораном. При аллергии уточняй состав у кухни.</p>
+          <p>{hasRestaurantPhone ? "Собери заказ и отправь его в WhatsApp. " : "Собери заказ в корзине. WhatsApp пока не подключён. "}Цены, состав, КБЖУ и наличие уточняй у ресторана.</p>
         </div>
       </section>
 

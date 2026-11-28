@@ -1,6 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { CartBar, BasketIcon } from "../components/CartLink";
+import { addToCart, useCart } from "../order/cart-store";
+import { getChoiceGroups, lineKey, validChoices, MAX_QUANTITY, hasRestaurantPhone, type CartLine } from "../order/order-model";
 import { menuCategories, menuItems, type MenuDish, type NutritionFacts } from "./menu-data";
 
 function normalize(value: string) {
@@ -42,7 +45,17 @@ function MacroLine({ nutrition }: { nutrition: NutritionFacts }) {
   );
 }
 
-function MenuCard({ item }: { item: MenuDish }) {
+function MenuCard({ item, lines }: { item: MenuDish; lines: CartLine[] }) {
+  const groups = getChoiceGroups(item);
+  const [choices, setChoices] = useState<string[]>(() => groups.map(() => ""));
+  const [notice, setNotice] = useState("");
+  const ready = validChoices(item, choices);
+  const quantity = lines.find(line => lineKey(line) === lineKey({ dishId: item.id, choices }))?.quantity ?? 0;
+  function add() {
+    if (!ready) return;
+    if (addToCart(item.id, choices)) setNotice("Добавлено в корзину");
+    else setNotice("Достигнут лимит корзины. Измени количество в корзине.");
+  }
   return (
     <article className="menu-product-card" id={item.id}>
       <div className="menu-product-topline">
@@ -72,6 +85,23 @@ function MenuCard({ item }: { item: MenuDish }) {
       {!item.nutrition && !item.nutritionVariants?.length && (
         <p className="menu-no-nutrition">КБЖУ в исходном меню не указано.</p>
       )}
+      <div className="menu-order-controls">
+        {groups.map((group, index) => (
+          <label className="menu-choice" key={group.label}>
+            <span>{group.label}</span>
+            <select aria-label={group.label + ": " + item.name} value={choices[index]} onChange={event => {
+              setChoices(previous => previous.map((choice, i) => i === index ? event.target.value : choice));
+              setNotice("");
+            }}>
+              <option value="">Выбрать</option>
+              {group.options.map(option => <option key={option} value={option}>{option}</option>)}
+            </select>
+          </label>
+        ))}
+        <button type="button" className="menu-add-button" disabled={!ready || quantity >= MAX_QUANTITY} onClick={add} aria-label={"В корзину: " + item.name}><BasketIcon/><span>{quantity ? "Добавить ещё · " + quantity + " в корзине" : "В корзину"}</span><span aria-hidden="true">+</span></button>
+        {!ready && <small className="menu-order-hint">Выбери вариант блюда.</small>}
+        {ready && notice && <small className="menu-order-hint" role="status">{notice}</small>}
+      </div>
     </article>
   );
 }
@@ -79,6 +109,7 @@ function MenuCard({ item }: { item: MenuDish }) {
 export default function MenuCatalog() {
   const [activeCategory, setActiveCategory] = useState<(typeof menuCategories)[number]>("Все");
   const [search, setSearch] = useState("");
+  const lines = useCart();
 
   const filteredItems = useMemo(() => {
     const words = normalize(search).split(/\s+/).filter(Boolean);
@@ -99,7 +130,7 @@ export default function MenuCatalog() {
   }
 
   return (
-    <section className="menu-catalog" aria-label="Каталог блюд">
+    <section className={"menu-catalog" + (lines.length ? " has-cart" : "")} aria-label="Каталог блюд">
       <div className="menu-catalog-toolbar">
         <div className="menu-search">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" strokeWidth="1.7"/><path d="m16 16 4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
@@ -117,13 +148,13 @@ export default function MenuCatalog() {
         ))}
       </div>
       <div className="menu-filter-info">
-        <span>Поиск по названию и составу; не проверка аллергенов.</span>
+        <span>{hasRestaurantPhone ? "Добавляй блюда в корзину. " : "Корзина доступна; WhatsApp пока не подключён. "}Поиск не проверяет аллергены.</span>
         {(activeCategory !== "Все" || search) && <button type="button" onClick={reset}>Сбросить фильтры</button>}
       </div>
       {groups.length ? groups.map(group => (
         <section className="menu-category-section" key={group.category}>
           <div className="menu-category-heading"><h2>{group.category}</h2><span>{countLabel(group.items.length)}</span></div>
-          <div className="menu-product-grid">{group.items.map(item => <MenuCard item={item} key={item.id} />)}</div>
+          <div className="menu-product-grid">{group.items.map(item => <MenuCard item={item} lines={lines} key={item.id} />)}</div>
         </section>
       )) : (
         <div className="menu-empty-state">
@@ -132,6 +163,7 @@ export default function MenuCatalog() {
           <button type="button" onClick={reset}>Сбросить фильтры</button>
         </div>
       )}
+      <CartBar />
     </section>
   );
 }
