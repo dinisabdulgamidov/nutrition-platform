@@ -23,7 +23,6 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       GITHUB_PAGES: "true"
-      NEXT_PUBLIC_RESTAURANT_WHATSAPP_PHONE: ${{ env.RESTAURANT_WHATSAPP_PHONE }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,6 +36,8 @@ jobs:
         run: npm install
 
       - name: Build static preview
+        env:
+          NEXT_PUBLIC_RESTAURANT_WHATSAPP_PHONE: ${{ env.RESTAURANT_WHATSAPP_PHONE }}
         run: npm run build
 
       - name: Add .nojekyll
