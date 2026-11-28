@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# Public business contact confirmed by the project owner. The same value is used
+# for the build and post-deploy browser verification. No secret is needed.
+env:
+  RESTAURANT_WHATSAPP_PHONE: "79289370070"
+
 concurrency:
   group: github-pages
   cancel-in-progress: true
@@ -18,7 +23,7 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       GITHUB_PAGES: "true"
-      NEXT_PUBLIC_RESTAURANT_WHATSAPP_PHONE: ${{ vars.RESTAURANT_WHATSAPP_PHONE }}
+      NEXT_PUBLIC_RESTAURANT_WHATSAPP_PHONE: ${{ env.RESTAURANT_WHATSAPP_PHONE }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -69,14 +74,14 @@ jobs:
       - name: Confirm new published catalogue is reachable
         run: |
           for i in $(seq 1 12); do
-            if curl -fsSL --max-time 20 https://dinisabdulgamidov.github.io/nutrition-platform/menu/ -o /tmp/menu.html && grep -q 'Поиск по меню' /tmp/menu.html; then exit 0; fi
+            if curl -fsSL --max-time 20 https://dinisabdulgamidov.github.io/nutrition-platform/menu/ -o /tmp/menu.html && grep -q 'Собери заказ и отправь его в WhatsApp' /tmp/menu.html; then exit 0; fi
             sleep 10
           done
           exit 1
       - name: Browser-test published Pages site
         env:
           PREVIEW_URL: https://dinisabdulgamidov.github.io/nutrition-platform/
-          EXPECT_RESTAURANT_WHATSAPP_PHONE: ${{ vars.RESTAURANT_WHATSAPP_PHONE }}
+          EXPECT_RESTAURANT_WHATSAPP_PHONE: ${{ env.RESTAURANT_WHATSAPP_PHONE }}
         run: npm run test:preview
       - uses: actions/upload-artifact@v4
         if: always()
