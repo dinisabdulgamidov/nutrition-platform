@@ -78,14 +78,13 @@ export default function Home() {
             <a href="#how-it-works">Как это работает</a>
             <a href="#menu">Меню</a>
             <a href="#philosophy">Наш подход</a>
+            <Link className="nav-account" href="/account/login">Личный кабинет</Link>
           </nav>
 
           <Link className="header-cta" href="/start">
             Подобрать рацион <ArrowUpRight />
           </Link>
-          <Link className="mobile-cta" href="/start" aria-label="Подобрать рацион">
-            <ArrowUpRight />
-          </Link>
+          <Link className="mobile-cta" href="/account/login" aria-label="Личный кабинет"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="6.5" r="3" stroke="currentColor" strokeWidth="1.5"/><path d="M3.5 17a6.5 6.5 0 0 1 13 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></Link>
         </div>
       </header>
 
