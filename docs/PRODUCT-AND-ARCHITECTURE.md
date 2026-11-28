@@ -57,10 +57,10 @@
 ## Черновая доменная модель
 
 - Tenant, TenantDomain, TenantSettings, Subscription, Plan
-- User, Membership, Role, CustomerProfile, ConsentRecord
+- PlatformUser, AuthIdentity, Session, Membership, Role, CustomerProfile, ProfileMetricEntry, NutritionGoalVersion, ConsentRecord, TenantCustomerGrant
 - FoodPreference, Allergy, Ingredient, Allergen
 - MenuCategory, Dish, DishIngredient, DishAllergen, NutritionFacts, Availability
-- NutritionAssessment, MealPlan, MealPlanItem, Recommendation
+- NutritionAssessment, MealPlan, MealPlanItem, FoodDiaryEntry, FoodDiaryEntryItem, Recommendation
 - Cart, CartItem, Order, OrderItem, Payment, Refund
 - DeliveryZone, PickupLocation, Courier, CourierAssignment, DeliveryEvent
 - AuditLog
@@ -77,6 +77,10 @@
 6. Реализовать корзину, заказ, оплату, самовывоз и доставку.
 7. Создать панели ресторана и оператора платформы.
 8. Добавить подписки, аналитику, тестирование безопасности и пилот с одним рестораном.
+
+## Аккаунты и журнал питания
+
+Подробная спецификация: [аккаунты клиентов, личный кабинет и журнал питания](CUSTOMER-ACCOUNTS-AND-NUTRITION-JOURNAL.md). Принцип по умолчанию: один аккаунт ЕмПолезно на платформе; профиль принадлежит клиенту, но ресторан получает доступ только к своим заказам и к тем данным профиля, которые клиент отдельно разрешил передать.
 
 ## Открытые решения перед реализацией
 

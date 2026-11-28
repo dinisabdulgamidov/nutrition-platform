@@ -25,6 +25,7 @@ npm run dev
 ## Документация
 
 - [Объём продукта и архитектура](docs/PRODUCT-AND-ARCHITECTURE.md)
+- [Аккаунты клиентов, личный кабинет и журнал питания](docs/CUSTOMER-ACCOUNTS-AND-NUTRITION-JOURNAL.md)
 
 ## Важно
 
