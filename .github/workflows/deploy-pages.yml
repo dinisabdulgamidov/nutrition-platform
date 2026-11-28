@@ -54,3 +54,31 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  verify-published-site:
+    runs-on: ubuntu-latest
+    needs: deploy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - name: Confirm new published catalogue is reachable
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsSL --max-time 20 https://dinisabdulgamidov.github.io/nutrition-platform/menu/ | grep -q 'Поиск по меню'; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - name: Browser-test published Pages site
+        env:
+          PREVIEW_URL: https://dinisabdulgamidov.github.io/nutrition-platform/
+        run: npm run test:preview
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: published-site-screenshots
+          path: smoke-artifacts/
+          if-no-files-found: ignore
