@@ -65,12 +65,6 @@ function MenuCard({ item }: { item: MenuDish }) {
           </details>
         ) : null}
       </div>
-      {expanded && item.description ? (
-        <div className="menu-expanded-description">
-          <span>Описание из меню ресторана</span>
-          <p>{item.description}</p>
-        </div>
-      ) : null}
     </article>
   );
 }
