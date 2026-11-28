@@ -74,6 +74,7 @@ Next.js server ---> SMS provider
 ## Что уже подготовлено в репозитории
 
 - `docker-compose.yml` и `.env.example` для локального PostgreSQL 16.
+- `Dockerfile` собирает серверную версию Next.js в standalone-режиме; CI проверяет сборку контейнера.
 - Инструкции в [db/README.md](../db/README.md).
 - Smoke-тест SQL-схемы и отзывов согласий в `db/tests/`.
 - CI job, который применяет миграцию к чистому PostgreSQL 16.
