@@ -18,6 +18,7 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       GITHUB_PAGES: "true"
+      NEXT_PUBLIC_RESTAURANT_WHATSAPP_PHONE: ${{ vars.RESTAURANT_WHATSAPP_PHONE }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -75,6 +76,7 @@ jobs:
       - name: Browser-test published Pages site
         env:
           PREVIEW_URL: https://dinisabdulgamidov.github.io/nutrition-platform/
+          EXPECT_RESTAURANT_WHATSAPP_PHONE: ${{ vars.RESTAURANT_WHATSAPP_PHONE }}
         run: npm run test:preview
       - uses: actions/upload-artifact@v4
         if: always()

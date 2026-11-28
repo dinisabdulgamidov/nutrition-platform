@@ -76,8 +76,15 @@ jobs:
 
   static-browser:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        whatsapp: ["", "12025550123"]
     env:
       GITHUB_PAGES: "true"
+      # Reserved fictional number: browser verifies href only, never sends messages.
+      NEXT_PUBLIC_RESTAURANT_WHATSAPP_PHONE: ${{ matrix.whatsapp }}
+      EXPECT_RESTAURANT_WHATSAPP_PHONE: ${{ matrix.whatsapp }}
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
@@ -99,6 +106,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: static-browser-screenshots
+          name: static-browser-screenshots-${{ matrix.whatsapp || 'unconfigured' }}
           path: smoke-artifacts/
           if-no-files-found: ignore

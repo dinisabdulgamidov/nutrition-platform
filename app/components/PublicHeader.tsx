@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CartLink from "./CartLink";
 
 export function SiteBrand() {
   return (
@@ -13,7 +14,7 @@ export function SiteBrand() {
   );
 }
 
-export default function PublicHeader({ current }: { current: "home" | "menu" }) {
+export default function PublicHeader({ current }: { current: "home" | "menu" | "cart" }) {
   return (
     <header className="site-header public-header">
       <div className="container public-header-inner">
@@ -22,6 +23,7 @@ export default function PublicHeader({ current }: { current: "home" | "menu" }) 
         <nav className="public-nav" aria-label="Главная навигация">
           <Link href="/" aria-current={current === "home" ? "page" : undefined}>Главная</Link>
           <Link href="/menu" aria-current={current === "menu" ? "page" : undefined}>Меню</Link>
+          <CartLink current={current === "cart"}/>
           <Link href="/#how-it-works">Как это работает</Link>
           <Link href="/account/login">Кабинет <small>демо</small></Link>
         </nav>
