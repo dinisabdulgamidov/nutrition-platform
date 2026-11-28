@@ -209,9 +209,9 @@ export default function Home() {
                 <div className={`dish-photo ${dish.className}`}>
                   <span className="dish-number">{dish.number}</span>
                   <span className="dish-tag">{dish.tag}</span>
-                  <button className="dish-open" type="button" aria-label={`Подробнее о блюде: ${dish.name}`}>
+                  <span className="dish-open" aria-hidden="true">
                     <ArrowUpRight />
-                  </button>
+                  </span>
                 </div>
                 <div className="dish-details">
                   <div>
@@ -260,7 +260,7 @@ export default function Home() {
           <div className="eyebrow"><span /> ТВОЙ СЛЕДУЮЩИЙ ШАГ</div>
           <h2>Начни с себя.<br /><em>Остальное мы упростим.</em></h2>
           <p>Расскажи о своих целях — и сделай первый шаг к питанию, которое подходит твоей жизни.</p>
-          <a className="button button-dark" href="mailto:hello@empolezno.ru?subject=Хочу%20подобрать%20питание">
+          <a className="button button-dark" href="#how-it-works">
             Хочу подобрать питание <ArrowUpRight />
           </a>
           <span className="closing-note">ЕМПОЛЕЗНО · ПРАВИЛЬНОЕ ПИТАНИЕ. ПЕРСОНАЛЬНО ДЛЯ ТЕБЯ.</span>
