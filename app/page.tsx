@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PublicHeader, { SiteBrand } from "./components/PublicHeader";
 import { menuItems } from "./menu/menu-data";
 
 const featuredDishes = menuItems.filter((dish) =>
@@ -21,16 +22,6 @@ function ArrowRight() {
   );
 }
 
-function LeafMark() {
-  return (
-    <svg viewBox="0 0 42 42" fill="none" aria-hidden="true">
-      <rect x="1" y="1" width="40" height="40" rx="14" fill="#C5E6A2" />
-      <path d="M29.5 11.5c-10.8.2-17.2 4.7-17.2 12.1 0 4 2.5 6.6 6.1 6.6 7.5 0 11.2-8.2 11.1-18.7Z" stroke="#1B251A" strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M13.5 30.5c3.4-5.3 7.4-9.2 12.7-12.5" stroke="#1B251A" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function CheckMark() {
   return (
     <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
@@ -44,38 +35,18 @@ export default function Home() {
     <main>
       <div className="announcement">
         <span className="announcement-dot" />
-        Персональное питание начинается с простого
+        Демонстрационная версия · Заказы пока недоступны
         <a href="#how-it-works">Узнать как <ArrowUpRight /></a>
       </div>
 
-      <header className="site-header">
-        <div className="container nav-wrap">
-          <a className="brand" href="#" aria-label="ЕмПолезно — на главную">
-            <LeafMark />
-            <span className="brand-word">Ем<span>Полезно</span></span>
-          </a>
-
-          <nav className="main-nav" aria-label="Главная навигация">
-            <a href="#how-it-works">Как это работает</a>
-            <Link href="/menu">Меню</Link>
-            <a href="#philosophy">Наш подход</a>
-            <Link className="nav-account" href="/account/login">Личный кабинет</Link>
-          </nav>
-
-          <Link className="header-cta" href="/start">
-            Подобрать рацион <ArrowUpRight />
-          </Link>
-          <Link className="mobile-cta" href="/account/login" aria-label="Личный кабинет"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="6.5" r="3" stroke="currentColor" strokeWidth="1.5"/><path d="M3.5 17a6.5 6.5 0 0 1 13 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></Link>
-        </div>
-      </header>
+      <PublicHeader current="home" />
 
       <section className="hero container">
         <div className="hero-copy">
           <div className="eyebrow"><span /> ЕДА В РИТМЕ ТВОЕЙ ЖИЗНИ</div>
           <h1>Питание, которое <em>работает</em> на тебя.</h1>
           <p className="hero-description">
-            Не нужно выбирать между вкусом и целью. Мы поможем найти твой
-            баланс и подобрать блюда, которые подходят именно тебе.
+            Изучи меню ресторана и рассчитай предварительный ориентир питания. Персональный подбор блюд и оформление заказов будут доступны после подключения необходимых сервисов.
           </p>
 
           <div className="hero-actions">
@@ -97,11 +68,11 @@ export default function Home() {
         </div>
 
         <div className="hero-visual">
-          <div className="hero-image" role="img" aria-label="Свежий боул с овощами и полезными ингредиентами">
+          <div className="hero-image" role="img" aria-label="Иллюстративная фотография блюда">
             <div className="image-shade" />
             <div className="hero-image-top">
-              <span className="image-kicker">FOOD THAT FEELS GOOD</span>
-              <span className="image-index">01 / 03</span>
+              <span className="image-kicker">ЕДА СО СМЫСЛОМ</span>
+              <span className="image-index">ИЛЛЮСТРАЦИЯ</span>
             </div>
             <div className="hero-image-bottom">
               <span>СОБРАНО С ЗАБОТОЙ</span>
@@ -125,13 +96,13 @@ export default function Home() {
 
       <section className="trust-line">
         <div className="container trust-inner">
-          <span>БОЛЬШЕ, ЧЕМ ПРОСТО ДОСТАВКА</span>
+          <span>ПЕРСОНАЛЬНОЕ ПИТАНИЕ</span>
           <i />
-          <span>ПОНЯТНЫЙ СОСТАВ</span>
+          <span>СОСТАВ ИЗ МЕНЮ</span>
           <i />
           <span>БАЛАНС КБЖУ</span>
           <i />
-          <span>МЕНЮ ПОД ТВОИ ЦЕЛИ</span>
+          <span>КАТАЛОГ БЛЮД</span>
         </div>
       </section>
 
@@ -159,14 +130,14 @@ export default function Home() {
             <div className="step-top"><span>02</span><span className="step-symbol">✳</span></div>
             <div className="step-line" />
             <h3>Найди свой баланс</h3>
-            <p>Получишь ориентиры по калориям и КБЖУ, а также рекомендации с учётом твоих данных.</p>
+            <p>Получишь предварительный ориентир по калориям и пример распределения БЖУ.</p>
             <span className="step-foot">ТВОЙ БАЛАНС</span>
           </article>
           <article className="step-card">
             <div className="step-top"><span>03</span><span className="step-symbol">↗</span></div>
             <div className="step-line" />
             <h3>Выбирай с удовольствием</h3>
-            <p>Смотри подходящие блюда, собирай рацион и заказывай доставку или самовывоз.</p>
+            <p>Открой каталог, сравни блюда и цены. Подбор рациона, доставка и самовывоз ещё в разработке.</p>
             <span className="step-foot">ТВОЁ МЕНЮ</span>
           </article>
         </div>
@@ -180,7 +151,7 @@ export default function Home() {
               <h2>Еда, к которой<br /><em>хочется возвращаться.</em></h2>
             </div>
             <div className="menu-heading-side">
-              <p>В меню — блюда с понятным составом. А персональная подборка поможет увидеть то, что подходит именно тебе.</p>
+              <p>Посмотри блюда из предоставленного меню ресторана, их цены и указанные в источнике КБЖУ.</p>
               <Link className="text-link" href="/menu">Открыть всё меню <ArrowUpRight /></Link>
               <Link className="text-link" href="/start">Подобрать под мои цели <ArrowUpRight /></Link>
             </div>
@@ -204,7 +175,7 @@ export default function Home() {
                 ) : null}
                 <div className="menu-preview-bottom">
                   <strong>{dish.price.toLocaleString("ru-RU")} ₽</strong>
-                  <Link href="/menu">Подробнее ↗</Link>
+                  <Link href={"/menu#" + dish.id}>Подробнее ↗</Link>
                 </div>
               </article>
             ))}
@@ -215,7 +186,7 @@ export default function Home() {
 
       <section className="personal-section container" id="philosophy">
         <div className="personal-visual">
-          <div className="personal-image" role="img" aria-label="Ингредиенты для сбалансированного рациона" />
+          <div className="personal-image" role="img" aria-label="Иллюстративная фотография ингредиентов" />
           <div className="personal-stamp">
             <span>✳</span>
             <small>ЕДА<br />СО СМЫСЛОМ</small>
@@ -226,14 +197,13 @@ export default function Home() {
           <h2>У каждого своя<br /><em>формула баланса.</em></h2>
           <p>
             Кому-то важно больше энергии в течение дня. Кто-то хочет изменить
-            вес или поддерживать привычный ритм. Мы учитываем твои особенности,
-            чтобы предложить не случайный набор блюд, а понятный план.
+            вес или поддерживать привычный ритм. Анкета помогает познакомиться с расчётом ориентиров. Автоматический подбор блюд с учётом ограничений пока не подключён.
           </p>
           <ul className="check-list">
             <li><CheckMark /> Цели и уровень активности</li>
             <li><CheckMark /> Аллергии, непереносимости и предпочтения</li>
-            <li><CheckMark /> Калории и макронутриенты в блюдах</li>
-            <li><CheckMark /> Возможность менять блюда в плане</li>
+            <li><CheckMark /> Калории и макронутриенты из меню</li>
+            <li><CheckMark /> Персональные планы — следующий этап разработки</li>
           </ul>
           <Link className="button button-primary" href="/start">Начать с себя <ArrowUpRight /></Link>
           <small className="personal-footnote">Расчёты носят информационный характер и не заменяют консультацию специалиста.</small>
@@ -246,19 +216,16 @@ export default function Home() {
           <div className="eyebrow"><span /> ТВОЙ СЛЕДУЮЩИЙ ШАГ</div>
           <h2>Начни с себя.<br /><em>Остальное мы упростим.</em></h2>
           <p>Расскажи о своих целях — и сделай первый шаг к питанию, которое подходит твоей жизни.</p>
-          <a className="button button-dark" href="#how-it-works">
+          <Link className="button button-dark" href="/start">
             Хочу подобрать питание <ArrowUpRight />
-          </a>
+          </Link>
           <span className="closing-note">ЕМПОЛЕЗНО · ПРАВИЛЬНОЕ ПИТАНИЕ. ПЕРСОНАЛЬНО ДЛЯ ТЕБЯ.</span>
         </div>
       </section>
 
       <footer className="site-footer">
         <div className="container footer-top">
-          <a className="brand" href="#" aria-label="ЕмПолезно — на главную">
-            <LeafMark />
-            <span className="brand-word">Ем<span>Полезно</span></span>
-          </a>
+          <SiteBrand />
           <span className="footer-slogan">Правильное питание. Персонально для тебя.</span>
           <a className="footer-up" href="#">Наверх ↑</a>
         </div>

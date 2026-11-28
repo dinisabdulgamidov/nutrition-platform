@@ -118,7 +118,7 @@ function calculateEstimate(intake: Intake): Estimate {
       protein: null,
       fat: null,
       carbs: null,
-      explanation: "Чтобы не подставлять неподходящие допущения, мы не показываем числовую норму без выбранного пола для формулы и уровня активности. Анкета всё равно поможет учесть твои предпочтения."
+      explanation: "Чтобы не подставлять неподходящие допущения, мы не показываем числовую норму без выбранного пола для формулы и уровня активности. Ответы можно просмотреть, но персональный подбор блюд пока не выполняется."
     };
   }
 
@@ -135,14 +135,14 @@ function calculateEstimate(intake: Intake): Estimate {
   const calories = Math.round(target / 50) * 50;
 
   // Conservative product safeguard: don't automate very low calorie targets in this prototype.
-  if (calories < 1400) {
+  if (calories < 1400 || (intake.goal === "lose" && weight / ((height / 100) ** 2) < 18.5)) {
     return {
       calories: null,
       maintenance,
       protein: null,
       fat: null,
       carbs: null,
-      explanation: "Расчёт получился ниже консервативного порога, который мы используем для автоматических рекомендаций в прототипе. Поэтому не предлагаем числовую цель без индивидуальной оценки специалиста."
+      explanation: "Для этих исходных данных прототип не предлагает числовую цель без индивидуальной оценки специалиста."
     };
   }
 
@@ -184,8 +184,9 @@ function NumberField({
       <span className="intake-field__label">{label}</span>
       <span className="intake-input-wrap">
         <input
-          inputMode="numeric"
+          inputMode={suffix === "лет" ? "numeric" : "decimal"}
           type="number"
+          step={suffix === "лет" ? 1 : "any"}
           min={min}
           max={max}
           value={value}
@@ -254,7 +255,7 @@ export default function IntakeForm() {
       const age = Number(intake.age);
       const height = Number(intake.height);
       const weight = Number(intake.weight);
-      if (!intake.age || !Number.isFinite(age) || age < 18 || age > 100) {
+      if (!intake.age || !Number.isFinite(age) || !Number.isInteger(age) || age < 18 || age > 100) {
         return "Анкета пока рассчитана на взрослых пользователей от 18 лет.";
       }
       if (!intake.height || !Number.isFinite(height) || height < 120 || height > 230) {
@@ -319,7 +320,7 @@ export default function IntakeForm() {
         <div className="intake-intro">
           <div className="eyebrow"><span /> ТВОЙ ЛИЧНЫЙ ПЛАН</div>
           <h1>Начнём <em>с тебя.</em></h1>
-          <p>Ответь на несколько вопросов — мы подготовим предварительный ориентир и подскажем, как выбирать блюда под твой образ жизни.</p>
+          <p>Демонстрационная анкета рассчитывает предварительный ориентир. Используй вымышленные данные: персональный подбор блюд пока не подключён.</p>
           <div className="intake-promise">
             <span><CheckIcon /> Без сложных терминов</span>
             <span><CheckIcon /> Только нужные вопросы</span>
@@ -423,7 +424,7 @@ export default function IntakeForm() {
 
           {step === 2 && (
             <div className="intake-step-content">
-              <p className="intake-help">Отметь то, что важно учесть при подборе блюд. Если есть тяжёлая аллергия, обязательно сообщи об этом ресторану до заказа.</p>
+              <p className="intake-help">Для демонстрации отметь пример ограничений. Автоматическая проверка блюд на аллергены пока не работает.</p>
 
               <div className="intake-field-group">
                 <span className="intake-field__label">Есть ли продукты, на которые у тебя аллергия?</span>
@@ -540,7 +541,7 @@ export default function IntakeForm() {
               <button type="button" className="intake-next" onClick={calculate}>Получить ориентир <ArrowIcon /></button>
             )}
             {step === 3 && (
-              <Link className="intake-next" href="/#menu">Перейти к меню <ArrowIcon /></Link>
+              <Link className="intake-next" href="/menu">Перейти к меню <ArrowIcon /></Link>
             )}
           </div>
         </section>

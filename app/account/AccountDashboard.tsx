@@ -115,7 +115,7 @@ export default function AccountDashboard() {
       </div>
 
       <div className="cab-content">
-        <div className="cab-notice"><b>i</b><span><strong>Демонстрационный кабинет.</strong> Все имя, показатели, записи и заказы вымышлены. Изменения хранятся только в состоянии этой страницы.</span></div>
+        <div className="cab-notice"><b>i</b><span><strong>Демонстрационный кабинет.</strong> Имя, показатели, записи и заказы вымышлены. Используй только вымышленные данные. Изменения исчезнут после обновления страницы.</span></div>
 
         {section === "overview" && <>
           <div className="cab-welcome"><div><span className="cab-eyebrow">ТВОЙ ЛИЧНЫЙ БАЛАНС</span><h1>Добрый день, {name}<em>.</em></h1><p>Маленькие последовательные шаги складываются в большие изменения.</p></div><Link className="cab-primary" href="/start">Обновить план <Arrow/></Link></div>
@@ -128,15 +128,15 @@ export default function AccountDashboard() {
             </section>
             <section className="cab-card">
               <div className="cab-card-title"><div><span className="cab-eyebrow">ДИНАМИКА</span><h2>Твой прогресс</h2></div><button className="cab-icon-button" type="button" onClick={() => setSection("progress")} aria-label="Открыть прогресс"><Arrow/></button></div>
-              <div className="cab-weight-summary"><strong>{weight} <small>кг</small></strong><span>−2,8 кг <small>за период · демо</small></span></div>
-              <svg className="cab-chart" viewBox="0 0 440 150" role="img" aria-label="Демонстрационный график изменения веса">
+              <div className="cab-weight-summary"><strong>{weight} <small>кг</small></strong><span>{(Number(weight.replace(",", ".")) - 82.4).toLocaleString("ru-RU", { maximumFractionDigits: 1, signDisplay: "exceptZero" })} кг <small>от первой записи · демо</small></span></div>
+              <svg className="cab-chart" viewBox="0 0 440 150" role="img" aria-label="Пример графика изменения веса, не обновляется при вводе">
                 <defs><linearGradient id="cabArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#C5E6A2" stopOpacity=".22"/><stop offset="100%" stopColor="#C5E6A2" stopOpacity="0"/></linearGradient></defs>
                 {[25,65,105].map((y)=><line key={y} x1="8" x2="432" y1={y} y2={y} stroke="rgba(235,242,226,.1)" strokeDasharray="3 5"/>)}
                 <path d="M10 28 C55 33 65 43 102 49 S158 59 185 70 S233 73 270 87 S325 96 350 108 S400 117 430 128 L430 146 L10 146Z" fill="url(#cabArea)"/>
                 <path d="M10 28 C55 33 65 43 102 49 S158 59 185 70 S233 73 270 87 S325 96 350 108 S400 117 430 128" fill="none" stroke="#C5E6A2" strokeWidth="2.7" strokeLinecap="round"/>
                 <circle cx="430" cy="128" r="4.5" fill="#C5E6A2" stroke="#1b2419" strokeWidth="3"/>
               </svg>
-              <div className="cab-chart-labels"><span>04 ноя</span><span>12 ноя</span><span>20 ноя</span><span>24 ноя</span></div>
+              <p className="cab-disclaimer">Пример графика, не связан с новой записью.</p><div className="cab-chart-labels"><span>04 ноя</span><span>12 ноя</span><span>20 ноя</span><span>24 ноя</span></div>
               <button type="button" className="cab-link-button" onClick={() => setSection("progress")}>Вся история измерений <Arrow/></button>
             </section>
           </div>

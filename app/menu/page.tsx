@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import PublicHeader, { SiteBrand } from "../components/PublicHeader";
 import MenuCatalog from "./MenuCatalog";
 import { menuItems } from "./menu-data";
 
@@ -11,26 +12,14 @@ export const metadata: Metadata = {
 export default function MenuPage() {
   return (
     <main className="menu-page">
-      <header className="menu-page-header">
-        <div className="container menu-page-header-inner">
-          <Link className="brand" href="/" aria-label="ЕмПолезно — на главную">
-            <span className="menu-brand-mark" aria-hidden="true">✳</span>
-            <span className="brand-word">Ем<span>Полезно</span></span>
-          </Link>
-          <nav aria-label="Навигация по сайту">
-            <Link href="/">Главная</Link>
-            <Link href="/account/login">Личный кабинет</Link>
-          </nav>
-          <Link className="menu-page-cta" href="/start">Подобрать рацион <span>↗</span></Link>
-        </div>
-      </header>
+      <PublicHeader current="menu" />
 
       <section className="container menu-page-intro">
         <div className="eyebrow"><span /> ВЫБИРАЙ ТО, ЧТО ТЕБЕ НРАВИТСЯ</div>
         <div className="menu-page-title-row">
           <div>
-            <h1>Меню <em>ЕмПолезно.</em></h1>
-            <p>Знакомые блюда, понятный состав и пищевая ценность там, где она указана рестораном.</p>
+            <h1>Меню <em>ЕмПолезно</em></h1>
+            <p>Все блюда из предоставленного меню ДиетOff. Выбирай категорию, ищи блюда и сравнивай цены.</p>
           </div>
           <div className="menu-page-count">
             <strong>{menuItems.length.toString().padStart(2, "0")}</strong>
@@ -39,7 +28,7 @@ export default function MenuPage() {
         </div>
         <div className="menu-page-note">
           <span>✳</span>
-          <p>Цены и описания перенесены из предоставленного меню. Наличие блюд и актуальные цены уточняйте у ресторана. Аллергены и риск перекрёстного контакта должны быть отдельно подтверждены кухней.</p>
+          <p>Ознакомительный каталог: онлайн-заказ пока недоступен. Цены, состав и КБЖУ перенесены из меню, но ещё не подтверждены рестораном. Безопасность при аллергии необходимо уточнять у кухни.</p>
         </div>
       </section>
 
@@ -49,10 +38,7 @@ export default function MenuPage() {
 
       <footer className="menu-page-footer">
         <div className="container menu-page-footer-inner">
-          <Link className="brand" href="/">
-            <span className="menu-brand-mark" aria-hidden="true">✳</span>
-            <span className="brand-word">Ем<span>Полезно</span></span>
-          </Link>
+          <SiteBrand />
           <span>Правильное питание. Персонально для тебя.</span>
           <Link href="/">На главную ↑</Link>
         </div>
