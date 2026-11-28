@@ -75,7 +75,7 @@ jobs:
             --set ON_ERROR_STOP=1 --file db/tests/0001_identity_and_customer_account.test.sql
 
   static-browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       GITHUB_PAGES: "true"
       NEXT_TELEMETRY_DISABLED: "1"

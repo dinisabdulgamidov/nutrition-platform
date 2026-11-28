@@ -74,7 +74,7 @@ async function testAtWidth(width, height) {
     await page.getByRole("link", {name: "Хочу подобрать питание"}).click();
     await page.waitForURL(/\/start\/?$/);
     await page.getByRole("button", {name: "Продолжить"}).click();
-    await page.getByRole("alert").waitFor();
+    await page.getByText("Анкета пока рассчитана на взрослых пользователей от 18 лет.", { exact: true }).waitFor();
     await page.getByLabel("Возраст").fill("28");
     await page.getByLabel("Рост").fill("175");
     await page.getByLabel("Текущий вес").fill("78");

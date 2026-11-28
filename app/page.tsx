@@ -63,7 +63,7 @@ export default function Home() {
             <span>Персональный подход</span>
             <span className="benefit-separator" />
             <div className="benefit-icon"><CheckMark /></div>
-            <span>Честный состав</span>
+            <span>Состав из меню</span>
           </div>
         </div>
 
