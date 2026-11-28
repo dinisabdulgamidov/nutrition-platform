@@ -10,7 +10,9 @@ const nextConfig: NextConfig = {
         basePath: "/nutrition-platform",
         trailingSlash: true
       }
-    : {})
+    : {
+        output: "standalone" as const
+      })
 };
 
 export default nextConfig;
