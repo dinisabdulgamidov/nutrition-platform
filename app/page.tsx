@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const dishes = [
   {
     number: "01",
@@ -55,8 +57,6 @@ function CheckMark() {
     </svg>
   );
 }
-
-import Link from "next/link";
 
 export default function Home() {
   return (
