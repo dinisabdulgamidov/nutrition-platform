@@ -75,7 +75,7 @@ jobs:
       - name: Confirm new published catalogue is reachable
         run: |
           for i in $(seq 1 12); do
-            if curl -fsSL --max-time 20 https://dinisabdulgamidov.github.io/nutrition-platform/menu/ -o /tmp/menu.html && grep -q 'Собери заказ и отправь его в WhatsApp' /tmp/menu.html; then exit 0; fi
+            if curl -fsSL --max-time 20 https://dinisabdulgamidov.github.io/nutrition-platform/menu/ -o /tmp/menu.html && grep -q 'Собери заказ, укажи контакты и отправь его в WhatsApp' /tmp/menu.html; then exit 0; fi
             sleep 10
           done
           exit 1

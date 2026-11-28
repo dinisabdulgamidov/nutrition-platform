@@ -3,6 +3,36 @@ import { menuItems, type MenuDish, type NutritionFacts } from "../menu/menu-data
 export type ChoiceGroup = { label: string; options: string[] };
 export type CartLine = { dishId: string; choices: string[]; quantity: number };
 export type Fulfilment = "delivery" | "pickup";
+export type Recipient = { name: string; phone: string; address: string };
+export const emptyRecipient: Recipient = { name: "", phone: "", address: "" };
+
+function cleanText(value: string) {
+  return value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+export function normalizeCustomerPhone(value: string): string | null {
+  const cleaned = value.trim();
+  if (!/^\+?[0-9\s().-]+$/.test(cleaned)) return null;
+  let digits = cleaned.replace(/\D/g, "");
+  if (!cleaned.startsWith("+")) {
+    if (digits.length === 10) digits = "7" + digits;
+    else if (digits.length === 11 && digits.startsWith("8")) digits = "7" + digits.slice(1);
+    else if (digits.length !== 11 || !digits.startsWith("7")) return null;
+  }
+  if (!/^[1-9]\d{6,14}$/.test(digits)) return null;
+  if (digits.startsWith("7") && digits.length !== 11) return null;
+  return "+" + digits;
+}
+
+export function recipientErrors(recipient: Recipient, fulfilment: Fulfilment) {
+  const errors: Partial<Record<keyof Recipient, string>> = {};
+  const name = cleanText(recipient.name);
+  const address = cleanText(recipient.address);
+  if (name.length < 2 || name.length > 80 || !/\p{L}/u.test(name)) errors.name = "Укажи имя получателя (от 2 до 80 символов).";
+  if (!normalizeCustomerPhone(recipient.phone)) errors.phone = "Укажи телефон: +7, 8 или другой международный номер с плюсом.";
+  if (fulfilment === "delivery" && (address.length < 5 || address.length > 250)) errors.address = "Укажи город, улицу и номер дома, при необходимости квартиру.";
+  return errors;
+}
 
 const choiceGroups: Record<string, ChoiceGroup[]> = {
   "dagestani-breakfast": [
@@ -108,8 +138,8 @@ export function money(value: number) {
   return value.toLocaleString("ru-RU") + " ₽";
 }
 
-export function orderMessage(lines: CartLine[], fulfilment: Fulfilment) {
-  if (!lines.length) return "";
+export function orderMessage(lines: CartLine[], fulfilment: Fulfilment, recipient: Recipient) {
+  if (!lines.length || Object.keys(recipientErrors(recipient, fulfilment)).length) return "";
   const summary = summarizeCart(lines);
   const items = lines.flatMap(line => {
     const dish = getDish(line.dishId);
@@ -124,8 +154,11 @@ export function orderMessage(lines: CartLine[], fulfilment: Fulfilment) {
     "",
     "Стоимость блюд по меню: " + money(summary.subtotal),
     "Получение: " + (fulfilment === "delivery" ? "доставка" : "самовывоз"),
+    "Имя получателя: " + cleanText(recipient.name),
+    "Телефон: " + normalizeCustomerPhone(recipient.phone),
+    ...(fulfilment === "delivery" ? ["Адрес доставки: " + cleanText(recipient.address)] : []),
     fulfilment === "delivery"
-      ? "Адрес доставки и контакт для курьера сообщу в чате. Уточните, пожалуйста, стоимость и время доставки."
+      ? "Уточните, пожалуйста, стоимость и время доставки."
       : "Уточните, пожалуйста, адрес и время самовывоза.",
     "Подтвердите наличие, итоговую сумму и доступный способ оплаты."
   ].join("\n");

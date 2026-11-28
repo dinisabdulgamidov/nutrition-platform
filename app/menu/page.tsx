@@ -29,7 +29,7 @@ export default function MenuPage() {
         </div>
         <div className="menu-page-note">
           <span>✳</span>
-          <p>{hasRestaurantPhone ? "Собери заказ и отправь его в WhatsApp. " : "Собери заказ в корзине. WhatsApp пока не подключён. "}Цены, состав, КБЖУ и наличие уточняй у ресторана.</p>
+          <p>{hasRestaurantPhone ? "Собери заказ, укажи контакты и отправь его в WhatsApp. " : "Собери заказ в корзине. WhatsApp пока не подключён. "}Цены, состав, КБЖУ и наличие уточняй у ресторана.</p>
         </div>
       </section>
 
