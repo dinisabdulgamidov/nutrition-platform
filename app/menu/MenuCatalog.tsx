@@ -106,6 +106,7 @@ export default function MenuCatalog() {
           <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Найти блюдо" aria-label="Поиск по меню" />
           {search && <button type="button" onClick={() => setSearch("")} aria-label="Очистить поиск">×</button>}
         </div>
+        <label className="menu-mobile-category"><span>Категория</span><select aria-label="Категория меню" value={activeCategory} onChange={(event) => setActiveCategory(event.target.value as (typeof menuCategories)[number])}>{menuCategories.map(category => <option value={category} key={category}>{category === "Все" ? "Все категории" : category}</option>)}</select></label>
         <span className="menu-result-count" role="status">{countLabel(filteredItems.length)}</span>
       </div>
       <div className="menu-category-list" role="group" aria-label="Категории меню">
@@ -116,7 +117,7 @@ export default function MenuCatalog() {
         ))}
       </div>
       <div className="menu-filter-info">
-        <span>Поиск по названиям и указанному составу, не проверка аллергенов.</span>
+        <span>Поиск по названию и составу; не проверка аллергенов.</span>
         {(activeCategory !== "Все" || search) && <button type="button" onClick={reset}>Сбросить фильтры</button>}
       </div>
       {groups.length ? groups.map(group => (

@@ -19,7 +19,7 @@ export default function MenuPage() {
         <div className="menu-page-title-row">
           <div>
             <h1>Меню <em>ЕмПолезно</em></h1>
-            <p>Все блюда из предоставленного меню ДиетOff. Выбирай категорию, ищи блюда и сравнивай цены.</p>
+            <p>Блюда из меню ДиетOff: состав, цены и КБЖУ.</p>
           </div>
           <div className="menu-page-count">
             <strong>{menuItems.length.toString().padStart(2, "0")}</strong>
@@ -28,7 +28,7 @@ export default function MenuPage() {
         </div>
         <div className="menu-page-note">
           <span>✳</span>
-          <p>Ознакомительный каталог: онлайн-заказ пока недоступен. Цены, состав и КБЖУ перенесены из меню, но ещё не подтверждены рестораном. Безопасность при аллергии необходимо уточнять у кухни.</p>
+          <p>Заказ пока недоступен. Цены, состав и КБЖУ требуют подтверждения рестораном. При аллергии уточняй состав у кухни.</p>
         </div>
       </section>
 

@@ -51,7 +51,15 @@ async function testAtWidth(width, height) {
     assert.ok(fontSize >= 18, "Catalogue heading too small or CSS not loaded: " + fontSize);
     await noOverflow(page, "menu " + width);
     await page.screenshot({path: outDir + "/menu-" + width + ".png"});
-    await page.getByRole("button", { name: "Завтраки", exact: true }).click();
+    if (width <= 650) {
+      const firstCard = await page.locator(".menu-product-card").first().boundingBox();
+      assert.ok(firstCard && firstCard.y < height, "First menu card should be visible without scrolling");
+    }
+    const chooseCategory = async (category) => {
+      if (width <= 650) await page.getByRole("combobox", {name: "Категория меню"}).selectOption(category);
+      else await page.getByRole("button", {name: category, exact: true}).click();
+    };
+    await chooseCategory("Завтраки");
     await countCards(page, 5);
     await page.getByRole("button", {name: "Сбросить фильтры", exact: true}).first().click();
     await countCards(page, 49);
@@ -65,7 +73,7 @@ async function testAtWidth(width, height) {
     await page.getByRole("heading", {name: "Ничего не нашлось"}).waitFor();
     await page.getByRole("button", {name: "Сбросить фильтры", exact: true}).last().click();
     await countCards(page, 49);
-    await page.getByRole("button", {name: "Основные блюда", exact: true}).click();
+    await chooseCategory("Основные блюда");
     await countCards(page, 9);
     assert.equal(await page.locator("#shrimp-bowl .menu-variant").count(), 3);
     await noOverflow(page, "filtered menu " + width);
@@ -85,6 +93,7 @@ async function testAtWidth(width, height) {
     await page.getByRole("button", {name: "Продолжить"}).click();
     await page.getByRole("button", {name: "Получить ориентир"}).click();
     await page.locator(".calorie-result").waitFor();
+    await page.waitForFunction(() => { const heading = document.querySelector(".intake-panel__head h2"); const box = heading?.getBoundingClientRect(); return box && box.top >= 0 && box.top < innerHeight; });
     await noOverflow(page, "intake " + width);
     await page.screenshot({path: outDir + "/intake-" + width + ".png"});
     await page.getByRole("link", {name: "Перейти к меню"}).click();

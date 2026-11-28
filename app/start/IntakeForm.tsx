@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type Sex = "female" | "male" | "skip";
 type Goal = "lose" | "maintain" | "gain";
@@ -235,6 +235,14 @@ export default function IntakeForm() {
   const [estimate, setEstimate] = useState<Estimate | null>(null);
 
   const progress = useMemo(() => ((step + 1) / 4) * 100, [step]);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const previousStepRef = useRef(step);
+  useEffect(() => {
+    if (previousStepRef.current === step) return;
+    previousStepRef.current = step;
+    stepHeading.current?.focus({ preventScroll: true });
+    stepHeading.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [step]);
 
   function update<K extends keyof Intake>(key: K, value: Intake[K]) {
     setIntake((current) => ({ ...current, [key]: value }));
@@ -339,7 +347,7 @@ export default function IntakeForm() {
           <div className="intake-panel__head">
             <div>
               <span className="intake-step-label">ШАГ 0{step + 1} / 04</span>
-              <h2>{step === 0 ? "Немного о тебе" : step === 1 ? "Твоя цель и активность" : step === 2 ? "Особенности питания" : "Твой предварительный ориентир"}</h2>
+              <h2 ref={stepHeading} tabIndex={-1}>{step === 0 ? "Немного о тебе" : step === 1 ? "Твоя цель и активность" : step === 2 ? "Особенности питания" : "Твой предварительный ориентир"}</h2>
             </div>
             <span className="intake-step-count">{step + 1}<i>/</i>4</span>
           </div>
