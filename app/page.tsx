@@ -78,10 +78,10 @@ export default function Home() {
             <a href="#philosophy">Наш подход</a>
           </nav>
 
-          <a className="header-cta" href="#start">
+          <a className="header-cta" href="/start">
             Подобрать рацион <ArrowUpRight />
           </a>
-          <a className="mobile-cta" href="#start" aria-label="Подобрать рацион">
+          <a className="mobile-cta" href="/start" aria-label="Подобрать рацион">
             <ArrowUpRight />
           </a>
         </div>
@@ -97,7 +97,7 @@ export default function Home() {
           </p>
 
           <div className="hero-actions">
-            <a className="button button-primary" href="#start">
+            <a className="button button-primary" href="/start">
               Подобрать питание <ArrowUpRight />
             </a>
             <a className="button button-quiet" href="#menu">
@@ -199,7 +199,7 @@ export default function Home() {
             </div>
             <div className="menu-heading-side">
               <p>В меню — блюда с понятным составом. А персональная подборка поможет увидеть то, что подходит именно тебе.</p>
-              <a className="text-link" href="#start">Найти свои блюда <ArrowUpRight /></a>
+              <a className="text-link" href="/start">Найти свои блюда <ArrowUpRight /></a>
             </div>
           </div>
 
@@ -249,7 +249,7 @@ export default function Home() {
             <li><CheckMark /> Калории и макронутриенты в блюдах</li>
             <li><CheckMark /> Возможность менять блюда в плане</li>
           </ul>
-          <a className="button button-primary" href="#start">Начать с себя <ArrowUpRight /></a>
+          <a className="button button-primary" href="/start">Начать с себя <ArrowUpRight /></a>
           <small className="personal-footnote">Расчёты носят информационный характер и не заменяют консультацию специалиста.</small>
         </div>
       </section>
